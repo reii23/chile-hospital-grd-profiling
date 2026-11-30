@@ -109,7 +109,7 @@ def main() -> None:
         Patch(color=CLUSTER_COLORS[cluster], label=CLUSTER_DISPLAY_NAMES[cluster])
         for cluster in ("C0", "MAINSTREAM", "C2", "C3")
     ]
-    fusion_handle = Line2D([0], [0], color="#6c757d", label="Fusión entre clústeres")
+    fusion_handle = Line2D([0], [0], color="#6c757d", label="Fusión entre grupos")
     cut_handles = [
         Line2D([0], [0], color=color, linestyle="--", label=label)
         for color, label in cut_styles.values()
