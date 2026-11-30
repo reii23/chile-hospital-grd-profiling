@@ -395,7 +395,12 @@ que el de $K=3$ y que el de todas las soluciones con más grupos
 (Tabla~\ref{tab:metricas-nivel1}). Tercero, en la validación cruzada por
 bloques (Sección~\ref{sec:res-homogeneidad-cruzada}), las particiones de cuatro
 grupos son más compactas en las variables no utilizadas para agrupar que las
-de dos ($0{,}651$ y $0{,}469$ frente a $0{,}846$ y $0{,}678$). Estos resultados
+de dos. Como la razón WSS/TSS disminuye al aumentar el número de grupos incluso
+con asignaciones aleatorias, la comparación se hace respecto de la referencia
+$(n-K)/(n-1)$ de cada solución, que vale $0{,}953$ con $K=4$ y $0{,}984$ con
+$K=2$. Con $K=4$, las razones observadas ($0{,}651$ y $0{,}469$) equivalen al
+$68\,\%$ y al $49\,\%$ de su referencia, frente al $86\,\%$ y al $69\,\%$
+con $K=2$ ($0{,}846$ y $0{,}678$). Estos resultados
 respaldan la elección, pero no la convierten en un óptimo estadístico: $K=4$
 sigue siendo una decisión descriptiva.
 
