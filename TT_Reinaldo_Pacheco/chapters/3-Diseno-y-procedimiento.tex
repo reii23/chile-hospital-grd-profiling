@@ -118,55 +118,35 @@ Anexo~\ref{anexo:repositorio}.
 \section{Comprensión del negocio}
 \label{sec:comprension-negocio}
 
-La etapa de comprensión del negocio en CRISP-DM tiene por propósito traducir
-el problema institucional en condiciones de éxito verificables y en restricciones
-operativas que orienten todas las decisiones metodológicas posteriores. Dado que
-los objetivos, la hipótesis y la descripción del problema se desarrollaron en el
-Capítulo~\ref{cap:introduccion}, esta sección se concentra en los aspectos que
-son propios del diseño analítico y que no quedaron explicitados allí.
+La etapa de comprensión del negocio de CRISP-DM traduce el problema en
+condiciones de éxito y restricciones que orientan el diseño. Como los
+objetivos, la hipótesis y el problema se desarrollaron en el
+Capítulo~\ref{cap:introduccion}, esta sección fija solo los aspectos propios del
+diseño analítico.
 
-En cuanto al criterio de éxito, este opera en dos dimensiones que se
-complementan entre sí. La primera es de naturaleza técnica y exige que los grupos
-resultantes presenten cohesión interna y separación mutua estadísticamente
-sustentables, evaluadas mediante el coeficiente de Silhouette, el índice de
-Calinski-Harabasz y el índice de Davies-Bouldin, respaldadas por pruebas de
-estabilidad a través de remuestreo. La segunda dimensión es de dominio y exige
-que cada perfil pueda caracterizarse con atributos de casuística y producción que
-tengan sentido desde la gestión sanitaria, más allá de constituir una partición
-matemáticamente óptima. Ambas dimensiones se complementan con un contraste descriptivo respecto de la
-clasificación administrativa del MINSAL: se examinan la concordancia entre
-particiones y la compactación de los grupos en bloques de variables no utilizados
-para construir cada partición. Este contraste no se interpreta como una prueba de
-superioridad de una clasificación sobre la otra, pues ambas responden a criterios
-distintos y la granularidad de las particiones también influye en su dispersión
-interna.
+El criterio de éxito tiene dos dimensiones. La técnica exige grupos con
+cohesión, separación y estabilidad, evaluadas con el coeficiente de Silhouette,
+los índices de Calinski-Harabasz y Davies-Bouldin, y submuestreo. La de dominio
+exige que cada perfil pueda describirse con atributos de casuística y
+producción interpretables para la gestión sanitaria. El contraste con la
+clasificación del MINSAL es descriptivo (Sección~\ref{sec:contraste-minsal}).
 
-En lo que respecta a las restricciones operativas, el proyecto se enmarca en
-tres definiciones que delimitan su alcance. La unidad de análisis es el hospital
-y no el paciente individual, por lo que todos los indicadores se construyen de
-forma agregada a nivel institucional a partir de los egresos. El análisis opera
-exclusivamente sobre los datos disponibles en la base GRD, excluyendo información
-de costos individuales y dotación de camas, de manera que el perfilamiento se
-fundamente en la actividad clínica registrada y no en la capacidad instalada.
-Por último, la reproducibilidad del proceso es un requisito transversal a todas
-las etapas, lo que implica que cada decisión metodológica debe quedar documentada
-y ser verificable, permitiendo replicar y actualizar el pipeline cuando se
-incorporen nuevos años de datos al sistema.
+El proyecto tiene tres restricciones operativas. La unidad de análisis es el
+hospital y no el paciente, por lo que los indicadores se agregan por
+establecimiento. Solo se usan los datos de la base GRD, sin costos ni dotación
+de camas, de modo que el perfil refleja la actividad clínica registrada y no la
+capacidad instalada. Por último, cada decisión metodológica debe quedar
+documentada y ser reproducible, para actualizar el pipeline cuando se
+incorporen nuevos años de datos.
 
-Esta definición de la unidad de análisis tiene una consecuencia directa sobre el
-tamaño muestral relevante para toda la inferencia estadística del trabajo. Si
-bien la base procesada contiene 5.808.515 egresos individuales, estos se
-agregan en indicadores institucionales, de modo que el agrupamiento, las pruebas
-de significancia, la detección de atípicos y el contraste con la clasificación
-MINSAL operan sobre $n = 65$ hospitales, no sobre el volumen de egresos. El
-tamaño de la base de egresos permite construir indicadores institucionales
-estables (Sección~\ref{sec:elegibilidad}), pero no debe interpretarse como una
-fuente de alta potencia estadística para el análisis multivariado, que se
-realiza a nivel de establecimiento. Esta distinción es aún más relevante en el
-Nivel~2 (Sección~\ref{sec:nivel2-metodo}), donde el tamaño muestral efectivo se
-reduce a $n = 54$ hospitales y algunos subgrupos resultantes contienen apenas
-una o dos observaciones, lo que exige cautela en la interpretación de cualquier
-prueba estadística aplicada a esos subgrupos.
+Como los egresos se agregan en indicadores institucionales, el agrupamiento,
+las pruebas estadísticas, la detección de atípicos y el contraste con el MINSAL
+operan sobre $n = 65$ hospitales, y no sobre los 5.808.515 egresos. El volumen
+de la base da estabilidad a los indicadores (Sección~\ref{sec:elegibilidad}),
+pero no potencia estadística al análisis multivariado. En el Nivel~2
+(Sección~\ref{sec:nivel2-metodo}) el tamaño efectivo baja a $n = 54$ y algunos
+subgrupos tienen uno o dos hospitales, lo que exige cautela con cualquier
+prueba aplicada a ellos.
 
 \section{Comprensión de los datos}
 \label{sec:datos}
@@ -258,16 +238,10 @@ problema fue detectado durante la exploración inicial y condicionó directament
 el diseño del proceso de estandarización descrito en la etapa siguiente.
 
 El cambio del identificador de paciente de \texttt{CIP\_ENCRIPTADO}
-(2019--2023) a \texttt{ID\_BENEFICIARIO} (2024) se documenta en la
-Tabla~\ref{tab:heterogeneidad} por representar una discrepancia real entre
-los archivos fuente, pero no tiene consecuencias para este trabajo: la
-unidad de análisis es el hospital (Sección~\ref{sec:comprension-negocio}) y
-ninguna variable de la matriz institucional se construye a partir de la
-identidad de un paciente individual ni de su seguimiento entre años. En
-consecuencia, este campo se excluye deliberadamente de las columnas que el
-pipeline de extracción lee de los archivos originales, y no se requiere
-demostrar que ambos identificadores sean equivalentes ni comparables entre
-años para ningún indicador reportado en este trabajo.
+(2019--2023) a \texttt{ID\_BENEFICIARIO} (2024) no afecta este trabajo, porque
+la unidad de análisis es el hospital y ninguna variable se construye a partir
+de la identidad del paciente. Por eso, ese campo no se lee de los archivos
+originales.
 
 La Figura~\ref{fig:pipeline-datos} resume el flujo completo desde los registros
 originales hasta la matriz institucional preprocesada que sirve de entrada al
@@ -405,13 +379,9 @@ la actividad electiva durante la crisis sanitaria. Esta disminución no fue unif
 hospitales: los centros de mayor complejidad reconvirtieron actividad hacia la
 atención de pacientes críticos, alterando temporalmente sus perfiles de
 casuística, índices de severidad, estancias medias y tasas de mortalidad
-registrada. Al calcular promedios institucionales sobre los seis años, los
-valores de 2020--2021 quedan incluidos con el mismo peso que los años de
-actividad normal, lo que puede atenuar diferencias funcionales reales entre
-establecimientos. Este efecto no puede eliminarse del pipeline de análisis, y
-constituye una razón adicional para interpretar los perfiles como una
-caracterización del período en su conjunto y no como representación de la
-actividad habitual pre o post pandemia.
+registrada. Como los promedios institucionales incluyen 2020--2021 con el mismo
+peso que los demás años, pueden atenuar diferencias funcionales reales entre
+establecimientos.
 
 La segunda dimensión es la transición del manual que rige la captura y el
 procesamiento de los egresos. Los años 2019 y 2020 operaron bajo la versión 4.0
@@ -439,21 +409,17 @@ Presupuestos N°~21.516 exigió registrar bajo estándares GRD el 100\,\% de la
 actividad de atención abierta, incluyendo la hospitalización diurna, lo que puede
 alterar la composición de los registros de 2023 y 2024 respecto a años anteriores.
 
-Estas tres dimensiones son inherentes a las fuentes públicas disponibles. Su
-efecto se mitiga parcialmente al trabajar con promedios institucionales sobre el
-período completo, pero no se elimina. Por ello, los resultados del perfilamiento
-deben entenderse como una caracterización del período 2019--2024 en su conjunto y
-no como una serie temporal de perfiles anuales, con un margen de error en los
-indicadores de complejidad mayor que el de las variables de volumen y estancia.
+Estas tres dimensiones son inherentes a las fuentes públicas. Los promedios
+sobre el período completo las atenúan, pero no las eliminan, por lo que los
+perfiles caracterizan el período 2019--2024 en su conjunto y no la actividad de
+cada año, con un margen de error mayor en los indicadores de complejidad que en
+los de volumen y estancia.
 
-La tercera limitación es de alcance, dado que la base no contiene información sobre
-dotación de personal, infraestructura física ni desenlaces clínicos post-alta.
-En consecuencia, el perfilamiento describe lo que los hospitales registran durante
-la hospitalización y no lo que producen en términos de salud de la población
-atendida. Esta restricción proviene del diseño original de la base, que no fue concebida
-para capturar resultados clínicos, y no puede resolverse mediante ningún proceso
-de limpieza o transformación de los datos, dado que la información simplemente no
-está registrada.
+La tercera limitación es de alcance: la base no contiene información sobre
+dotación de personal, infraestructura física ni desenlaces clínicos posteriores
+al alta. Por eso, el perfilamiento describe lo que los hospitales registran
+durante la hospitalización y no los resultados en salud de la población
+atendida.
 
 \begin{table}[htbp]
 \centering
@@ -1262,27 +1228,16 @@ Para la variable categórica se reporta la V de Cramér corregida por sesgo. Est
 corrección se utiliza porque las tablas que relacionan los grupos con los
 Servicios de Salud contienen numerosas categorías respecto del tamaño muestral,
 situación en la cual la V de Cramér convencional puede sobreestimar la magnitud
-de la asociación. Los resultados categóricos se presentan, por tanto, como
-evidencia descriptiva complementaria y no como un criterio para validar la
-partición.
+de la asociación.
 
-Es necesario precisar el alcance de estos contrastes. De las 28 variables
-numéricas examinadas, 27 participaron directamente en la construcción de la
-matriz utilizada por Ward. Por ello, encontrar diferencias entre los grupos en
-esas mismas variables no constituye una validación estadística independiente de
-la partición: el algoritmo formó los grupos precisamente a partir de patrones de
-similitud y diferencia en ese espacio de características. La corrección de
-Benjamini--Hochberg controla los falsos descubrimientos asociados a las
-comparaciones múltiples, pero no elimina la reutilización de los datos para
-formar y describir los grupos.
-
-En consecuencia, las pruebas por variable se reportan como una
-caracterización descriptiva \textit{post-hoc}. Su finalidad es
-identificar qué atributos presentan mayor contraste entre los perfiles ya
-formados, ordenar su importancia relativa mediante tamaños de efecto y apoyar
-la interpretación clínico-operativa de cada grupo. No se interpretan como
-evidencia de que los grupos constituyan la única estructura posible ni como
-una validación externa de su existencia.
+De las 28 variables examinadas, 27 participaron en la construcción de la
+matriz utilizada por Ward. Por ello, las diferencias entre los grupos describen
+la partición, pero no la validan de forma independiente
+(Sección~\ref{sec:conclusiones-alcances}), y la corrección de
+Benjamini--Hochberg no elimina esa reutilización de los datos. Las pruebas por
+variable se reportan como una caracterización \textit{post-hoc}: identifican
+qué atributos distinguen más a los perfiles ya formados y ordenan su
+importancia mediante tamaños de efecto.
 
 La evaluación de la estabilidad y del alcance de la partición se aborda mediante
 evidencia complementaria: análisis de sensibilidad frente a algoritmos de
@@ -1356,8 +1311,7 @@ estabilidad de la \emph{pertenencia} de cada hospital a su grupo: dos
 submuestras podrían producir un Silhouette similar con asignaciones de
 hospitales completamente distintas entre sí, sin que la sola cohesión interna
 lo revele. Por ello, además del Silhouette de cada submuestra y su intervalo
-percentilar empírico (percentiles 2{,}5 y 97{,}5), que describe la variación
-entre submuestras y no constituye un intervalo de confianza poblacional, el procedimiento evalúa
+percentilar empírico (percentiles 2{,}5 y 97{,}5), el procedimiento evalúa
 explícitamente la estabilidad de la partición mediante cuatro métricas
 adicionales:
 
@@ -1477,11 +1431,8 @@ concordancia entre particiones, no de homogeneidad interna relativa.
 \paragraph{Comparación descriptiva de homogeneidad interna}
 \label{sec:comparacion-homogeneidad}
 
-La hipótesis de trabajo (Sección~\ref{sec:hipotesis}) no compara la
-segmentación con la clasificación del MINSAL, por lo que el contraste que sigue
-es descriptivo y no se interpreta como una prueba de superioridad entre
-clasificaciones. Para describir cuán dispersos quedan los hospitales dentro de
-cada clasificación se compara, sobre la misma matriz preprocesada
+Para describir cuán dispersos quedan los hospitales dentro de cada
+clasificación se compara, sobre la misma matriz preprocesada
 $X$ usada para el agrupamiento y las mismas 27 variables directas, la dispersión
 intragrupo de la partición Ward y la de la clasificación MINSAL, mediante tres
 medidas complementarias:
@@ -1490,9 +1441,7 @@ medidas complementarias:
   \item \textbf{Dispersión intragrupo normalizada} (\textit{WSS/TSS}): la suma
     de cuadrados intragrupo dividida por la suma de cuadrados total de $X$.
     Un valor menor indica mayor homogeneidad interna respecto de la variación
-    total de la red. A diferencia del coeficiente de Silhouette, que
-    considera también la separación entre grupos, esta medida aísla
-    exclusivamente la cohesión interna. Su valor esperado bajo una
+    total de la red. Su valor esperado bajo una
     asignación aleatoria con los mismos tamaños de grupo es $(n-K)/(n-1)$,
     referencia que emplea la hipótesis de trabajo para la evaluación en
     bloques de variables no utilizados.
@@ -1500,14 +1449,11 @@ medidas complementarias:
     variables directas, se calcula la mediana de la desviación absoluta
     respecto a la mediana (MAD) y el rango intercuartílico (IQR) dentro de
     cada grupo, ponderados por su tamaño y normalizados por el MAD/IQR global
-    de la variable en toda la red. Estas medidas, a diferencia de la
-    desviación estándar, son robustas ante los grupos de tamaño reducido que
-    integran ambas particiones.
+    de la variable en toda la red, lo que las hace robustas ante grupos
+    pequeños.
   \item \textbf{Silhouette sobre etiquetas comparables}: el coeficiente de
     Silhouette de la clasificación MINSAL se calcula sobre el mismo espacio
-    $X$ y la misma métrica euclidiana empleados para Ward, lo que permite una
-    comparación directa entre ambas particiones y no solo entre una partición
-    y su propia referencia interna.
+    $X$ y con la misma métrica euclidiana empleados para Ward.
 \end{itemize}
 
 Dado que MINSAL define únicamente dos categorías en el universo de 65
@@ -1535,16 +1481,8 @@ agrupación aleatoria de igual tamaño de grupos, y no solo comparar los
 valores puntuales entre ambas. Los resultados de esta comparación se
 presentan en la Sección~\ref{sec:res-minsal} del Capítulo~\ref{cap:resultados}.
 
-Lo que respalda la utilidad descriptiva de la solución empírica no es una
-comparación aislada con MINSAL, sino el conjunto de evidencia presentado en
-este capítulo: la cohesión interna medida por Silhouette, Calinski-Harabasz y
-Davies-Bouldin (Sección~\ref{sec:nivel1}), la estabilidad frente a
-submuestreo (Sección~\ref{sec:bootstrap}) y la caracterización posterior de
-las diferencias entre grupos (Sección~\ref{sec:validacion-grupos}), con las
-salvedades de circularidad ya señaladas. El contraste interno con MINSAL aporta
-información descriptiva sobre la compactación de las particiones en el espacio
-completo, pero no constituye una prueba confirmatoria porque Ward se ajustó en
-ese mismo espacio.
+El contraste interno con MINSAL es descriptivo, porque Ward se ajustó en ese
+mismo espacio (Sección~\ref{sec:conclusiones-alcances}).
 
 \paragraph{Validación cruzada por bloques de variables}
 \label{sec:comparacion-homogeneidad-cruzada}
@@ -1669,10 +1607,9 @@ La descripción clínica de cada grupo se apoya en una interpretación
 realizada exclusivamente después del agrupamiento para no sesgar la formación de
 los grupos. Complementariamente, se proyecta la matriz a dos dimensiones
 mediante PCA. Esta proyección tiene un propósito exclusivamente ilustrativo y
-exploratorio: facilita inspeccionar la disposición relativa de los hospitales y
-no constituye evidencia cuantitativa de la validez del agrupamiento ni sustituye
-los índices de concordancia de partición (ARI, NMI) que se emplean para ese
-propósito en la Sección~\ref{sec:sensibilidad}. Una proyección bidimensional
+exploratorio: facilita inspeccionar la disposición relativa de los hospitales,
+sin sustituir los índices de concordancia de partición (ARI, NMI) de la
+Sección~\ref{sec:sensibilidad}. Una proyección bidimensional
 omite necesariamente información de las 35 variables originales, por ello, su
 lectura es cualitativa y queda subordinada a los análisis de sensibilidad y
 estabilidad.
@@ -1695,15 +1632,7 @@ pruebas se reportan en el Capítulo~\ref{cap:resultados}.
 Las tres últimas pruebas comparten un mismo protocolo. Se altera una sola decisión
 de diseño, se recalcula el pipeline completo y se compara la partición obtenida con la del pipeline definitivo mediante el índice de
 Rand ajustado (ARI) y la información mutua normalizada (NMI), acompañados del
-coeficiente de Silhouette como medida de cohesión interna de cada solución. La
-elección de ARI y NMI responde a que ambos índices son invariantes a la
-permutación de etiquetas: la numeración que produce el algoritmo carece de
-contenido semántico y depende del orden en que se construyen las fusiones del
-árbol, de modo que dos particiones equivalentes pueden designar el mismo grupo con
-etiquetas distintas. Por esta razón, la comparación entre particiones se realiza
-con índices invariantes y no contabilizando coincidencias de etiquetas, y la
-interpretación de cada prueba distingue explícitamente entre renumeración de
-grupos y reasignación sustantiva de establecimientos.
+coeficiente de Silhouette como medida de cohesión interna de cada solución.
 
 Las cuatro pruebas constituyen un análisis de sensibilidad interna: las
 particiones alternativas se construyen sobre la misma fuente de datos y el mismo

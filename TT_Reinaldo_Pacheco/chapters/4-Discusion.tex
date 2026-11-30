@@ -357,9 +357,7 @@ negativo porque, en las seis réplicas que conservan un solo hospital pediátric
 el primer corte del árbol deja de separar a ese hospital y aísla en su lugar a
 otro conjunto de establecimientos. La separación de $K=2$ depende, por tanto,
 de que los tres hospitales pediátricos estén presentes. Esta evaluación es coherente con la elección de
-$K=4$, pero no la demuestra: los percentiles describen la sensibilidad de cada
-solución a la composición de la muestra y no constituyen intervalos de
-confianza poblacionales. Además, $C2$ es el grupo más sensible de la solución
+$K=4$, pero no la demuestra (Sección~\ref{sec:conclusiones-alcances}). Además, $C2$ es el grupo más sensible de la solución
 adoptada.
 
 \begin{table}[htbp]
@@ -406,8 +404,6 @@ sigue siendo una decisión descriptiva.
 
 El dendrograma de la Figura~\ref{fig:dendrograma-global} ilustra el proceso de
 fusión jerárquica de Ward y los cortes correspondientes a $K=2$, $K=3$ y $K=4$.
-La figura es una representación descriptiva de la estructura del agrupamiento
-y, por sí sola, no constituye una validación independiente de la partición.
 
 Los tres hospitales pediátricos del grupo $C0$ se separan claramente del
 núcleo generalista, pues entre el $92{,}5\,\%$ y el $96{,}6\,\%$ de sus egresos
@@ -521,8 +517,7 @@ La proyección bidimensional mediante componentes principales de la
 Figura~\ref{fig:pca-nivel1} ilustra la disposición de los hospitales en las dos
 primeras componentes principales para las soluciones $K=2$, $K=3$ y $K=4$. Esta
 proyección facilita examinar visualmente la separación de los establecimientos
-especializados respecto del núcleo generalista, pero no constituye una prueba
-adicional de validez del agrupamiento.
+especializados respecto del núcleo generalista.
 
 \begin{figure}[htbp]
 \centering
@@ -687,10 +682,8 @@ agrupamiento. Sin embargo, dicho indicador fue excluido de la matriz utilizada
 para construir los grupos, debido a que no es comparable en establecimientos
 sin actividad CMA, como se indicó en la Sección~\ref{sec:universo}.
 
-Estos resultados deben interpretarse como una caracterización posterior al
-agrupamiento. Dado que los grupos se construyeron a partir de estas mismas
-variables, la significancia estadística no constituye una validación
-independiente de la partición. En cambio, permite identificar qué variables
+Estos resultados son una caracterización posterior al agrupamiento, hecha con
+las mismas variables que formaron los grupos (Sección~\ref{sec:conclusiones-alcances}). Permiten identificar qué variables
 presentan mayores diferencias entre los perfiles resultantes y ordenar su
 contribución descriptiva mediante $\varepsilon^2$.
 
@@ -999,10 +992,8 @@ asignaciones aleatorias con sus mismos tamaños de grupo, aunque con una
 distancia menor respecto de su distribución nula.
 
 Estos resultados describen la compactación interna de las particiones sobre la
-matriz funcional completa. Sin embargo, Ward fue ajustado en ese mismo espacio,
-por lo que sus menores valores de dispersión no constituyen una prueba
-confirmatoria de mayor homogeneidad frente a MINSAL. La comparación se conserva
-como diagnóstico descriptivo y se complementa a continuación con una evaluación
+matriz funcional completa. Como Ward fue ajustado en ese mismo espacio, la
+comparación es descriptiva (Sección~\ref{sec:conclusiones-alcances}) y se complementa a continuación con una evaluación
 en bloques de variables no usados para construir las etiquetas Ward.
 
 \subsection{Validación cruzada por bloques de variables}
@@ -1372,7 +1363,7 @@ Finalmente, el Hospital Clínico San Borja-Arriarán y el Hospital Dr.\ Gustavo 
 
 En conjunto, este análisis identifica establecimientos cuya posición difiere de la observada en la mayor parte de la red o de su grupo asignado. Estas marcas se emplean como una caracterización descriptiva posterior al agrupamiento y no como un juicio sobre desempeño, calidad de atención, consistencia de los registros o pertinencia administrativa de cada establecimiento.
 
-La Figura~\ref{fig:outliers-pca} presenta una proyección bidimensional mediante PCA de los 65 establecimientos. Los círculos rojos identifican los nueve hospitales marcados por al menos uno de los criterios descritos previamente. Esta representación permite ubicar visualmente dichos establecimientos respecto de la partición Ward de Nivel~1, pero no constituye una validación independiente del agrupamiento, pues resume en dos componentes un espacio construido a partir de 35 variables.
+La Figura~\ref{fig:outliers-pca} presenta una proyección bidimensional mediante PCA de los 65 establecimientos. Los círculos rojos identifican los nueve hospitales marcados por al menos uno de los criterios descritos previamente. Esta representación permite ubicar visualmente dichos establecimientos respecto de la partición Ward de Nivel~1.
 
 \begin{figure}[htbp]
 \centering
@@ -1386,9 +1377,7 @@ La Figura~\ref{fig:outliers-pca} presenta una proyección bidimensional mediante
 
 \label{sec:sensibilidad-analisis}
 
-Antes de presentar los resultados, es necesario delimitar el alcance de estas comparaciones. Los algoritmos alternativos, las proyecciones bidimensionales y la solución Ward principal se construyen sobre la misma matriz de 35 variables y el mismo conjunto de 65 hospitales. Por ello, las comparaciones algorítmicas corresponden a un análisis de sensibilidad interna y no a una validación externa. Una validación externa requeriría contrastar la partición con hospitales, períodos o fuentes de información no utilizados en su construcción, lo que no se dispone en este estudio.
-
-La proyección PCA presentada en la Sección~\ref{sec:res-outliers} tiene un propósito exploratorio y descriptivo. Permite observar una representación bidimensional de las mismas etiquetas Ward, pero no constituye un algoritmo alternativo de agrupamiento ni evidencia independiente de la estabilidad de la partición. Por esta razón, la sensibilidad algorítmica se evalúa mediante MST-kNN, K-means y mezclas gaussianas, junto con índices cuantitativos de concordancia entre particiones.
+Los algoritmos alternativos y la solución Ward principal se construyen sobre la misma matriz de 35 variables y los mismos 65 hospitales, por lo que estas comparaciones son un análisis de sensibilidad interna (Sección~\ref{sec:conclusiones-alcances}). La sensibilidad algorítmica se evalúa mediante MST-kNN, K-means y mezclas gaussianas, con índices cuantitativos de concordancia entre particiones.
 
 \subsection*{Exploración de la granularidad con algoritmos alternativos}
 
