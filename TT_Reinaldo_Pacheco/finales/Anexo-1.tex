@@ -8,7 +8,7 @@
 Este anexo reúne antecedentes de respaldo para la caracterización funcional
 presentada en los Capítulos~\ref{cap:metodologia} y~\ref{cap:resultados}. Se
 incluyen el diccionario de variables institucionales, el listado de
-establecimientos incluidos y excluidos, la asignación final de clústeres y los
+establecimientos incluidos y excluidos, la asignación final de grupos y los
 principales parámetros del pipeline computacional.
 
 \section{Diccionario de variables institucionales}
@@ -17,7 +17,7 @@ principales parámetros del pipeline computacional.
 La Tabla~\ref{tab:anexo-diccionario} detalla las 28 variables
 clínico-operativas directas construidas a nivel institucional. La variable
 \texttt{peso\_medio\_cma} se conserva para fines descriptivos, pero fue excluida
-de la matriz empleada en el clustering debido a que no es estructuralmente
+de la matriz empleada en el agrupamiento debido a que no es estructuralmente
 comparable entre todos los establecimientos. Las 27 variables directas restantes,
 junto con las 8 componentes principales de casuística
 (\texttt{dim\_01} a \texttt{dim\_08}), conforman la matriz final de
@@ -27,7 +27,7 @@ $65 \times 35$ variables descrita en la Sección~\ref{sec:matriz-final}.
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{\fill}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.4cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{5cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{2.5cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{2.1cm}@{}}
-\caption{Diccionario de las 28 variables clínico-operativas directas construidas a nivel institucional.}
+\caption{Diccionario de las 28 variables clínico-operativas directas construidas a nivel institucional (27 en la matriz y \texttt{peso\_medio\_cma}, solo descriptiva).}
 \label{tab:anexo-diccionario} \\
 \toprule
 \textbf{Variable} & \textbf{Definición operacional} & \textbf{Unidad} & \textbf{Grupo} \\
@@ -77,7 +77,7 @@ Proporción de egresos registrados como Cirugía Mayor Ambulatoria sobre el tota
 Proporción & CMA \\
 
 \texttt{peso\_medio\_cma} &
-Promedio del peso relativo GRD entre los egresos de CMA. Se emplea de forma descriptiva y se excluye del clustering final. &
+Promedio del peso relativo GRD entre los egresos de CMA. Se emplea de forma descriptiva y se excluye del agrupamiento final. &
 Adimensional & CMA \\
 
 \texttt{pct\_pediatrico} &
@@ -141,7 +141,7 @@ Proporción de egresos hospitalarios con condición de alta neonatal registrada;
 Proporción & Actividad neonatal \\
 
 \texttt{tasa\_prematurez} &
-Proporción de egresos neonatales registrados con peso de nacimiento inferior a 2{,}500 gramos. &
+Proporción de egresos neonatales registrados con peso de nacimiento inferior a 2.500 gramos. &
 Proporción & Actividad neonatal \\
 
 \texttt{pct\_estancia\_larga} &
@@ -220,13 +220,13 @@ excluidos se presentan en la Tabla~\ref{tab:anexo-excluidos}.
 \toprule
 \textbf{Código} & \textbf{Establecimiento} & \textbf{Servicio de Salud} & \textbf{Años} & \textbf{Egresos} \\
 \midrule
-110110 & Instituto Traumatológico Dr. T. Gebauer & Metropolitano Suroriente & 2023, 2024 & 6{,}206 \\
-116107 & Hospital de Constitución & Del Maule & 2024 & 2{,}796 \\
-116111 & Hospital San Juan de Dios (Cauquenes) & Del Maule & 2024 & 4{,}461 \\
-118106 & Hospital de Lota & Concepción & 2023, 2024 & 7{,}706 \\
-119101 & Hospital de Tomé & Talcahuano & 2023, 2024 & 6{,}365 \\
-119102 & Hospital Penco-Lirquén & Concepción & 2024 & 2{,}751 \\
-200717 & Complejo Asistencial Padre Las Casas & Araucanía Sur & 2024 & 6{,}389 \\
+110110 & Instituto Traumatológico Dr. T. Gebauer & Metropolitano Suroriente & 2023, 2024 & 6.206 \\
+116107 & Hospital de Constitución & Del Maule & 2024 & 2.796 \\
+116111 & Hospital San Juan de Dios (Cauquenes) & Del Maule & 2024 & 4.461 \\
+118106 & Hospital de Lota & Concepción & 2023, 2024 & 7.706 \\
+119101 & Hospital de Tomé & Talcahuano & 2023, 2024 & 6.365 \\
+119102 & Hospital Penco-Lirquén & Concepción & 2024 & 2.751 \\
+200717 & Complejo Asistencial Padre Las Casas & Araucanía Sur & 2024 & 6.389 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -263,7 +263,7 @@ error relativo absoluto mediano con bootstrap al 95\,\%.
 
 La partición final de Nivel~1 contiene tres hospitales pediátricos ($C0$), un
 núcleo generalista de 54 establecimientos ($C1$), un grupo de cinco hospitales
-con carga clínica y estancia prolongada ($C2$), y tres establecimientos de
+de carga clínica heterogénea ($C2$), y tres establecimientos de
 especialización clínica heterogénea ($C3$). El núcleo generalista se subdividió
 de forma exploratoria mediante Ward con $K_{sub}=9$, cuyas etiquetas se
 presentan como $S0$ a $S8$.
@@ -274,7 +274,7 @@ $C1$, por lo que no constituyen categorías funcionales validadas equivalentes a
 del Nivel~1.
 
 \begin{longtable}{p{1.3cm} p{6.8cm} p{2.4cm} p{1.0cm} p{1.0cm}}
-\caption{Asignación de los 65 establecimientos a los clústeres de Nivel~1 y Nivel~2 (Ward) y categoría MINSAL.}
+\caption{Asignación de los 65 establecimientos a los grupos de Nivel~1 y Nivel~2 (Ward) y categoría MINSAL.}
 \label{tab:anexo-hospitales} \\
 \toprule
 \textbf{Código} & \textbf{Establecimiento} & \textbf{MINSAL} & \textbf{N1} & \textbf{N2} \\
@@ -397,7 +397,7 @@ Establecimientos incluidos &
 
 Variables directas &
 Variables construidas &
-28 variables institucionales, con \texttt{peso\_medio\_cma} excluida de la matriz de clustering. \\
+28 variables institucionales, con \texttt{peso\_medio\_cma} excluida de la matriz de agrupamiento. \\
 
 Matriz final &
 Dimensión &
@@ -419,28 +419,28 @@ Casuística &
 Componentes retenidas &
 8 componentes principales, con $72{,}3\,\%$ de varianza acumulada. \\
 
-Clustering Nivel 1 &
+Agrupamiento Nivel 1 &
 Algoritmo &
-Clustering jerárquico aglomerativo Ward con distancia euclidiana. \\
+Agrupamiento jerárquico aglomerativo Ward con distancia euclidiana. \\
 
-Clustering Nivel 1 &
+Agrupamiento Nivel 1 &
 Valores evaluados &
 $K \in \{2,\ldots,10\}$. \\
 
-Clustering Nivel 1 &
+Agrupamiento Nivel 1 &
 Solución reportada &
 $K=4$, seleccionada con un criterio descriptivo explícito (Sección~\ref{sec:seleccion-k}), con tamaños
 $[3,54,5,3]$. \\
 
-Clustering Nivel 2 &
+Agrupamiento Nivel 2 &
 Subconjunto analizado &
 Núcleo generalista $C1$ ($n=54$). \\
 
-Clustering Nivel 2 &
+Agrupamiento Nivel 2 &
 Algoritmo &
-Clustering jerárquico aglomerativo Ward. \\
+Agrupamiento jerárquico aglomerativo Ward. \\
 
-Clustering Nivel 2 &
+Agrupamiento Nivel 2 &
 Solución reportada &
 $K_{sub}=9$, de carácter exploratorio suplementario, que maximiza el número de
 subgrupos con al menos cuatro hospitales sin introducir pares. \\
@@ -483,7 +483,7 @@ Semilla aleatoria &
 
 Reproducibilidad &
 Implementación &
-Python 3.11, dependencias de ejecución en \texttt{requirements.txt}, herramientas de desarrollo y pruebas en \texttt{requirements-dev.txt}, y metadatos y configuración de pruebas en \texttt{pyproject.toml}. \\
+Python 3.11 o 3.12 (ejecución verificada con 3.12.3), dependencias de ejecución en \texttt{requirements.txt}, herramientas de desarrollo y pruebas en \texttt{requirements-dev.txt}, y metadatos y configuración de pruebas en \texttt{pyproject.toml}. \\
 
 \bottomrule
 \end{longtable}
@@ -505,7 +505,7 @@ los siguientes directorios principales:
   construcción de variables.
 
   \item \texttt{src/modeling/}: módulos para construcción de matrices,
-  reducción dimensional, clustering y comparación de métodos.
+  reducción dimensional, agrupamiento y comparación de métodos.
 
   \item \texttt{src/utils/}: funciones auxiliares de entrada, salida y
   validación de datos, con un registro único de rutas de artefactos.
@@ -519,9 +519,10 @@ los siguientes directorios principales:
 
   \item \texttt{notebooks/}: registro exploratorio del proceso analítico.
 
-  \item \texttt{tests/}: pruebas unitarias y basadas en propiedades sobre los
-  módulos de \texttt{src/}, ejecutadas con \texttt{pytest} y
-  \texttt{hypothesis}.
+  \item \texttt{tests/}: 62 pruebas unitarias, basadas en propiedades y de
+  regresión sobre los módulos de \texttt{src/} y los artefactos versionados,
+  ejecutadas con \texttt{pytest} y \texttt{hypothesis}
+  (Tabla~\ref{tab:pruebas}).
 
   \item \texttt{reports/tables/}: resultados tabulares en formato CSV. Todas
   las cifras reportadas en el Capítulo~\ref{cap:resultados} provienen de estos
@@ -552,6 +553,40 @@ los anteriores mediante \texttt{build\_extended\_grd.py}. Con esa excepción, 15
 de los 21 scripts se ejecutan directamente sobre una copia del repositorio, mientras que los
 seis restantes recorren los egresos individuales y requieren la descarga previa.
 
+La Tabla~\ref{tab:anexo-insumos} identifica los seis archivos utilizados. Se
+descargaron del tablero «Propuesta Tablero GRD» que el MINSAL publica en
+Tableau Public~\citep{TableauGRD} el 3 de abril de 2026. Como cada archivo corresponde a una extracción
+publicada en una fecha determinada, una descarga posterior podría contener
+otros registros; la suma SHA-256 permite comprobar si un archivo es idéntico al
+utilizado. El archivo consolidado \texttt{grd\_filtrado.parquet} tiene la suma
+\texttt{\footnotesize 2af1fe9d1cec22b0\allowbreak{}7586f3549b3a5a6e\allowbreak{}bcf4873f2ad1d734\allowbreak{}916f6524dcd5dd09}.
+Al compararlo año por año con los seis archivos, coinciden el número de
+registros, los egresos por hospital y la suma de pesos relativos, salvo los 21
+registros inválidos de 2019 eliminados en la limpieza
+(Sección~\ref{sec:estandarizacion}).
+
+\begin{table}[htbp]
+\centering
+\caption{Archivos GRD utilizados como insumo.}
+\label{tab:anexo-insumos}
+\small
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{4.4cm} r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Año} & \textbf{Archivo} & \textbf{Registros} & \textbf{SHA-256} \\
+\midrule
+2019 & \texttt{GRD\_PUBLICO\_2019.txt} & 1.151.475 & \texttt{\footnotesize 0737c1e13f7efee5\allowbreak{}5e7db87a396f2635\allowbreak{}fe0ba1724976e3fe\allowbreak{}1be4404b8f117c99} \\
+2020 & \texttt{GRD\_PUBLICO\_2020.txt} & 781.912 & \texttt{\footnotesize 890c2e2e02c48888\allowbreak{}ec948adf817942d0\allowbreak{}4f561ba342fba205\allowbreak{}8f18840195979fea} \\
+2021 & \texttt{GRD\_PUBLICO\_2021.txt} & 816.909 & \texttt{\footnotesize 254c5a76fd6fb6f9\allowbreak{}363aaebedf9390b5\allowbreak{}4e4413b97a71b997\allowbreak{}ae04eabd19fc9216} \\
+2022 & \texttt{GRD\_PUBLICO\_\allowbreak{}EXTERNO\_2022.txt} & 932.840 & \texttt{\footnotesize 1289c5458aa66725\allowbreak{}571f8d11fb87fc36\allowbreak{}d3d137ac41b6b543\allowbreak{}23433a27b2418618} \\
+2023 & \texttt{GRD\_PUBLICO\_2023.txt} & 1.039.587 & \texttt{\footnotesize b1485e2e046608cb\allowbreak{}dc679eef082277c5\allowbreak{}97263e3ee4dcfb0c\allowbreak{}f0fa0b53283b178e} \\
+2024 & \texttt{GRD\_PUBLICO\_2024.txt} & 1.085.813 & \texttt{\footnotesize 0c8b7949bd793c2d\allowbreak{}de092c1d8c1222f8\allowbreak{}8cc178e38a10b40a\allowbreak{}5dc7193c77155a6f} \\
+\midrule
+\textbf{Total} & & \textbf{5.808.536} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
 El código se publica bajo licencia MIT, de modo que puede reutilizarse,
 modificarse e integrarse en trabajos posteriores conservando la atribución de
 autoría. Esta licencia cubre únicamente el código: los egresos GRD, las
@@ -567,7 +602,87 @@ contrastes estadísticos consumen la partición reportada. Esta se fija en
 parámetros consolidados en la Tabla~\ref{tab:anexo-parametros} y las semillas
 aleatorias fijadas en el código, esta organización permite reconstruir el flujo
 de procesamiento y los análisis descritos en el
-Capítulo~\ref{cap:metodologia}.
+Capítulo~\ref{cap:metodologia}. La Tabla~\ref{tab:anexo-reproducibilidad}
+resume dónde se encuentra cada elemento necesario para una reproducción
+completa.
+
+La Tabla~\ref{tab:modulos} describe la responsabilidad de los módulos que
+intervienen en la cadena que produce los resultados y sus dependencias
+internas, obtenidas de las importaciones del código.
+
+\begin{table}[htbp]
+\centering
+\caption{Módulos principales del pipeline, responsabilidades y dependencias internas.}
+\label{tab:modulos}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Módulo} & \textbf{Responsabilidad} & \textbf{Depende de} \\
+\midrule
+\texttt{src/\allowbreak{}utils/\allowbreak{}io.py} & Lectura y escritura de Parquet con validación de esquema y orden determinista de filas & --- \\
+\texttt{src/\allowbreak{}etl/\allowbreak{}cie\_\allowbreak{}mappers.py} & Asignación de códigos CIE-10 a capítulos y de códigos CIE-9-MC a secciones & --- \\
+\texttt{src/\allowbreak{}etl/\allowbreak{}diversity.py} & Medidas de diversidad diagnóstica (entropía) & --- \\
+\texttt{src/\allowbreak{}etl/\allowbreak{}casuistica.py} & Vectores de casuística por hospital (capítulos, secciones y GRD frecuentes) & \texttt{cie\_\allowbreak{}mappers}, \texttt{diversity} \\
+\texttt{src/\allowbreak{}etl/\allowbreak{}features\_\allowbreak{}extendidas.py} & Indicadores institucionales directos (producción, perfil funcional, CMA) & --- \\
+\texttt{src/\allowbreak{}modeling/\allowbreak{}reducer.py} & Estandarización y PCA de la casuística & --- \\
+\texttt{src/\allowbreak{}modeling/\allowbreak{}matriz.py} & Ensamblado de la matriz institucional de 65 hospitales y 35 variables & \texttt{io} \\
+\texttt{src/\allowbreak{}modeling/\allowbreak{}referencia.py} & Preprocesamiento único (log1p y escalado robusto), partición Ward de referencia y su Silhouette & \texttt{io} \\
+\texttt{src/\allowbreak{}modeling/\allowbreak{}mstknn.py} & Algoritmo MST-kNN para la sensibilidad algorítmica & --- \\
+\midrule
+\texttt{scripts/\allowbreak{}build\_\allowbreak{}extended\_\allowbreak{}grd.py} & Consolidación de los archivos GRD anuales & --- \\
+\texttt{scripts/\allowbreak{}build\_\allowbreak{}dataset.py} & Construcción de indicadores, casuística reducida y matriz & \texttt{casuistica}, \texttt{features\_\allowbreak{}extendidas}, \texttt{reducer}, \texttt{matriz}, \texttt{referencia}, \texttt{io} \\
+\texttt{scripts/\allowbreak{}build\_\allowbreak{}hierarchical\_\allowbreak{}clustering.py} & Partición reportada (Ward $K=4$) y su persistencia & \texttt{referencia} \\
+\texttt{scripts/\allowbreak{}analyze\_\allowbreak{}*.py}, \texttt{compare\_\allowbreak{}*.py}, \texttt{evaluate\_\allowbreak{}*.py} & Estabilidad, sensibilidad, atípicos y contraste con MINSAL & \texttt{referencia}, \texttt{io} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las pruebas automatizadas se resumen en la Tabla~\ref{tab:pruebas}. Las basadas
+en propiedades generan entradas aleatorias y comprueban invariantes que deben
+cumplirse para cualquier dato, por ejemplo, que cada vector de casuística sume
+uno o que la entropía normalizada permanezca entre cero y uno. La cobertura de
+sentencias es alta en los módulos de transformación de egresos (75 a 94\,\%) y
+en el de preprocesamiento y partición de referencia (97\,\%), y nula en los
+módulos de algoritmos alternativos, indicadores extendidos, reducción
+dimensional y ensamblado de la matriz, cuyos resultados se verifican de forma
+indirecta mediante las pruebas de regresión sobre los artefactos que producen.
+
+\begin{table}[htbp]
+\centering
+\caption{Pruebas automatizadas del pipeline.}
+\label{tab:pruebas}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} c >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tipo} & \textbf{N.º} & \textbf{Aspectos verificados} \\
+\midrule
+Unitarias & 11 & Lectura y escritura de artefactos con validación de esquema y orden determinista \\
+Basadas en propiedades & 46 & Normalización y mapeo de códigos CIE-10 y CIE-9-MC (incluidas las tablas maestras reales), suma unitaria de los vectores de casuística, rango y propiedades de la entropía de Shannon, tasa de CMA, comorbilidades, clasificación de modalidad de atención y regla de elegibilidad \\
+Regresión & 5 & Matriz de 65 hospitales y 35 variables; ocho componentes de casuística centradas, no correlacionadas y ordenadas por varianza; partición Ward de tamaños 54, 5, 3 y 3; Silhouette de 0,398; coincidencia exacta con la asignación reportada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Elementos necesarios para reproducir los resultados.}
+\label{tab:anexo-reproducibilidad}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Elemento} & \textbf{Disponibilidad} \\
+\midrule
+Insumos & Egresos GRD 2019--2024 descargados del Tablero GRD del MINSAL, identificados por nombre, registros y suma SHA-256 (Tabla~\ref{tab:anexo-insumos}); tablas maestras CIE-10, CIE-9-MC y de establecimientos, y Base de Establecimientos del DEIS, incluidas en \texttt{insumos/} \\
+Artefactos intermedios & Matriz institucional, componentes de casuística y tablas de resultados versionadas en \texttt{data/processed/} y \texttt{reports/tables/} \\
+Versiones de dependencias & Versiones exactas en \texttt{requirements.txt} y \texttt{requirements-dev.txt}; Python 3.11 o 3.12 \\
+Parámetros & Tabla~\ref{tab:anexo-parametros} y semilla \texttt{RANDOM\_STATE = 42} fijada en el código \\
+Versión del código & Etiqueta \texttt{resultados-memoria} del repositorio (commit \texttt{0888b4c}), con la que se generaron las tablas de resultados \\
+Procedimiento de ejecución & Secuencia de \textit{scripts} descrita en \texttt{README.md}: consolidación, matriz, partición y análisis \\
+Verificación & 62 pruebas automatizadas, incluidas cinco de regresión sobre las cifras reportadas (Tabla~\ref{tab:pruebas}) \\
+Condiciones de acceso & Código bajo licencia MIT; los datos se rigen por las condiciones de sus titulares (MINSAL y DEIS) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Detalle suplementario del Nivel 2}
 \label{anexo:nivel2-exploratorio}
@@ -594,7 +709,7 @@ estabilidad individual se entregan en los archivos
 El número de componentes a retener se fija en $K=8$, decisión que se
 verificó empíricamente mediante un barrido de $K \in \{8, 9, 10, 11\}$
 evaluando el efecto de cada valor sobre las métricas de validación interna
-del clustering final (Tabla~\ref{tab:barrido-k-pca}). Con la variante
+del agrupamiento final (Tabla~\ref{tab:barrido-k-pca}). Con la variante
 ponderada, las 8 componentes explican el 72{,}3\,\% de la varianza acumulada
 de las 63 columnas de casuística. Incorporar componentes adicionales
 incrementa la varianza retenida, pero no mejora la calidad de la partición
@@ -608,7 +723,7 @@ componentes por ofrecer el mejor balance entre las tres métricas de validación
 interna y la parsimonia de la representación, y no un porcentaje de varianza
 explicada fijado de antemano: agregar componentes de casuística más allá de
 este punto introduce dimensiones que degradan la cohesión y separación del
-clustering sin alterar la partición.
+agrupamiento sin alterar la partición.
 
 \begin{table}[htbp]
 \centering

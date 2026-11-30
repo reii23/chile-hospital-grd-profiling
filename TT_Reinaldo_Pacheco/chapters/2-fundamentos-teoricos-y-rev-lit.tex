@@ -60,7 +60,7 @@ diagnósticos secundarios, los procedimientos realizados, la edad del paciente y
 otras variables demográficas.
 
 Los GRD tienen su origen a finales de la década de 1960 en la Universidad de
-Yale en Estados Unidos, donde fueron desarrollados inicialmente como una
+Yale en Estados Unidos~\citep{Fetter1980}, donde fueron desarrollados inicialmente como una
 herramienta para evaluar la calidad asistencial y medir la actividad
 hospitalaria. Su adopción se generalizó al incorporarse a los mecanismos de pago
 prospectivo, y en la actualidad constituyen un estándar internacional utilizado
@@ -124,15 +124,17 @@ identificados individualmente en la partida~\citep{DIPRES_Programa05_2023}.
 
 Sin embargo, la transición desde el registro clínico-administrativo hacia su uso
 pleno como herramienta de gestión y financiamiento no ha estado exenta de
-dificultades. En 2020 se implementó un mecanismo de pago basado en GRD que
+dificultades. En 2020 se implementó un mecanismo de pago basado en GRD~\citep{FONASA2024} que
 organizaba a los hospitales en grupos administrativos predefinidos, asignando
-a cada grupo una tasa de pago diferenciada. La evaluación posterior evidenció
+a cada grupo una tasa de pago diferenciada. En este mecanismo, el valor pagado
+por cada egreso se obtiene al multiplicar una tasa o precio base por el peso
+relativo de su GRD~\citep[p.~19]{FONASA_BGI2019}. La evaluación posterior evidenció
 que estos grupos presentaban alta variabilidad interna: hospitales del mismo
 grupo administrativo mostraban perfiles de casuística y costos muy distintos,
 generando distorsiones en el financiamiento que impedían una distribución
 equitativa de recursos~\citep{Cid2024}.
 Como solución de contingencia, en 2023 se fijó una tasa base única para toda
-la red, eliminando temporalmente la diferenciación por grupos pero dejando
+la red~\citep{FONASA2024}, eliminando temporalmente la diferenciación por grupos pero dejando
 pendiente el desafío de construir una segmentación más robusta y
 estadísticamente válida.
 
@@ -304,8 +306,8 @@ Regional. El número óptimo de grupos se fijó en tres mediante una regla de
 mayoría aplicada a 30 criterios de validación y el método del codo.
 
 El análisis identificó tres grupos con perfiles diferenciados. El primero reunió
-34 hospitales de gran tamaño, con una mediana de 82{,}108 estancias anuales y
-1{,}129 camas. Estos establecimientos presentaban una actividad altamente
+34 hospitales de gran tamaño, con una mediana de 82.108 estancias anuales y
+1.129 camas. Estos establecimientos presentaban una actividad altamente
 diversificada y operaban como centros de referencia terciaria y cuaternaria. El
 segundo grupo agrupó 236 hospitales de tamaño medio, con una mediana de 258
 camas. El tercer grupo comprendió 157 establecimientos pequeños, con una mediana
@@ -342,10 +344,10 @@ El análisis factorial condensó los seis indicadores en tres factores asociados
 con capacidad médica, eficiencia y seguridad. Posteriormente, el agrupamiento se
 realizó por separado dentro de los hospitales secundarios y terciarios. Esta
 decisión permitió evitar que las diferencias estructurales entre ambos niveles
-determaran los resultados. En cada nivel se identificaron tres grupos de
+determinaran los resultados. En cada nivel se identificaron tres grupos de
 desempeño denominados ``excelente'', ``medio'' e ``inferior''. Estas
 denominaciones se establecieron a partir de los valores promedio de los
-indicadores DRG en cada conglomerado.
+indicadores DRG en cada grupo.
 
 El resultado más relevante para este trabajo es que los hospitales de una misma
 categoría administrativa presentaban perfiles de desempeño marcadamente
@@ -394,7 +396,7 @@ una parte importante de la heterogeneidad entre hospitales. Asimismo, ilustra
 la utilidad de procedimientos de selección de variables para construir modelos
 parsimoniosos y reducir la incorporación de variables redundantes o altamente
 colineales. Aunque el estudio se orienta a explicar costos y no a construir
-conglomerados hospitalarios, aporta un antecedente metodológico para seleccionar
+grupos hospitalarios, aporta un antecedente metodológico para seleccionar
 indicadores relevantes en el análisis de la heterogeneidad funcional
 hospitalaria~\citep{Havranek2023}.
 
@@ -436,7 +438,7 @@ hospitales con perfiles de producción equivalentes dentro de cada grupo.
 \citet{Carlier2020} evaluaron directamente si la categorización
 administrativa del Ministerio de Salud se corresponde con la casuística
 real de los hospitales. Mediante un algoritmo genético que combina selección de
-variables y clustering, los autores buscaron subconjuntos de indicadores del DEIS
+variables y agrupamiento, los autores buscaron subconjuntos de indicadores del DEIS
 que replicaran cinco grupos derivados de la clasificación MINSAL
 (alta complejidad adultos, alta complejidad
 pediátrica, mediana complejidad, baja complejidad y psiquiátricos) usando datos
@@ -458,7 +460,7 @@ basado en CRISP-DM sobre 187 hospitales públicos chilenos con datos del períod
 2014--2018. A diferencia del trabajo anterior, seleccionaron variables del DEIS
 filtradas por correlación con los pesos DRG, aproximando así la casuística
 sin requerir la implementación completa del sistema. Los autores evaluaron la
-categorización MINSAL mediante índices internos de validez de clustering
+categorización MINSAL mediante índices internos de validez de agrupamiento
 (Silhouette y Ball-Hall) obteniendo valores de Silhouette inferiores a 0{,}2 en
 todos los años analizados, con valores negativos en algunos casos, lo que indica
 que varios hospitales estaban mal asignados según el criterio de casuística.
@@ -509,7 +511,7 @@ Francia: \citet{Chrusciel2021} & Identificar perfiles y funciones de red. 427 ho
 \addlinespace
 China: \citet{Liu2025} & Evaluar desempeño de 306 hospitales de Sichuan. Seis indicadores GRD, análisis factorial y agrupamiento jerárquico. & Reducir indicadores correlacionados antes de agrupar. Distinguir heterogeneidad dentro de categorías administrativas. & Incluye costos, eficiencia y mortalidad. Sus etiquetas de desempeño no equivalen a perfiles funcionales. Los autores advierten diferencias regionales de agrupadores. \\
 \addlinespace
-Suiza: \citet{Havranek2023} & Explicar costos ajustados por casuística. 116 hospitales y datos de 2019. Regresión y selección de atributos organizacionales y regionales. & Delimitar el alcance de indicadores de casuística frente a factores estructurales y seleccionar atributos según el objetivo analítico. & Explica costos, no construye clústeres. Esta tesis no incorpora los costos ni todos los atributos estructurales de ese modelo. \\
+Suiza: \citet{Havranek2023} & Explicar costos ajustados por casuística. 116 hospitales y datos de 2019. Regresión y selección de atributos organizacionales y regionales. & Delimitar el alcance de indicadores de casuística frente a factores estructurales y seleccionar atributos según el objetivo analítico. & Explica costos, no construye grupos. Esta tesis no incorpora los costos ni todos los atributos estructurales de ese modelo. \\
 \addlinespace
 Chile: \citet{Villalobos2016} & Agrupar perfiles de producción y evaluar eficiencia. 193 hospitales, datos de 2014. Agrupamiento por grafos seguido de DEA. & Incluir MST-kNN como contraste algorítmico y distinguir perfilamiento de evaluación de eficiencia. & Usa producción como aproximación a la casuística ante una implementación GRD parcial. Aquí no se realiza DEA. \\
 \addlinespace
@@ -572,7 +574,7 @@ hospitalaria, habilitando la distinción de perfiles funcionales específicos y
 (Silhouette por observación, Isolation Forest y distancia normalizada al
 centroide) con evaluación explícita de sensibilidad a sus parámetros, en
 lugar de un único criterio ad-hoc. Isolation Forest se aplica antes del
-clustering como una prueba de influencia: se excluyen temporalmente sus marcas,
+agrupamiento como una prueba de influencia: se excluyen temporalmente sus marcas,
 se re-estima la partición y se cuantifica el cambio resultante. Los criterios que
 requieren grupos (Silhouette individual y distancia al centroide) se utilizan
 posteriormente para caracterizar asignaciones ambiguas o alejadas. Esta
@@ -586,7 +588,7 @@ frecuentes como errores que deban eliminarse.
 \label{sec:clustering}
 
 El aprendizaje no supervisado permite agrupar hospitales mediante similitudes
-en sus indicadores sin utilizar etiquetas funcionales previas. La clasificación
+en sus indicadores sin utilizar etiquetas funcionales previas~\citep{Jain2010}. La clasificación
 administrativa se conserva como referencia de contraste, no como una verdad
 objetivo que el agrupamiento deba reproducir. Los antecedentes de
 \citet{Chrusciel2021} y \citet{Liu2025} ilustran el uso de agrupamientos en
@@ -665,7 +667,8 @@ Un hospital puede resultar atípico por su especialización, por una combinació
 poco frecuente de actividad o por problemas de registro. Una marca estadística
 no distingue automáticamente estas causas ni implica un error que deba
 eliminarse (Sección~\ref{sec:grd-limitaciones}). Por ello se combinan señales
-con alcances distintos.
+con alcances distintos, siguiendo la distinción entre anomalías globales y
+contextuales de la literatura de detección de anomalías~\citep{Chandola2009}.
 
 Isolation Forest aísla observaciones mediante particiones aleatorias del
 espacio. Una trayectoria corta indica mayor facilidad de aislamiento y aporta
@@ -709,7 +712,7 @@ no son intercambiables~\citep{Halkidi2001}.
     comparan particiones y Jaccard describe el solapamiento de miembros por
     grupo~\citep{Hennig2007}. Aquí el PCA y el número de grupos se mantienen
     fijos en las réplicas, por lo que no se evalúa su incertidumbre. El
-    bootstrap con reposición cumple otro propósito: obtener intervalos de las
+    bootstrap con reposición~\citep{Efron1993} cumple otro propósito: obtener intervalos de las
     diferencias WSS/TSS en la comparación por bloques. La exclusión de años y
     las alternativas de algoritmo o representación son sensibilidades
     adicionales, no demostraciones de estabilidad longitudinal.

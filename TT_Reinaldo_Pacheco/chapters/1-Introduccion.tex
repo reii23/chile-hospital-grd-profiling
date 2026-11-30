@@ -68,6 +68,15 @@ confundirse con el \emph{nivel de complejidad} administrativo del MINSAL,
 basado en infraestructura. El perfil funcional integra estas cuatro dimensiones
 junto con las modalidades de ingreso y egreso.
 
+Para el procedimiento analítico se emplea una terminología fija. El
+\textbf{agrupamiento} (\textit{clustering}) es el método que reúne hospitales
+según su similitud; cada conjunto resultante es un \textbf{grupo}, y el conjunto
+de grupos adoptado como resultado del trabajo es la \textbf{segmentación}. Un
+grupo pasa a denominarse \textbf{perfil funcional} cuando se interpreta según
+la actividad que lo caracteriza. El término \textbf{partición} se reserva para
+cualquier división de los hospitales en grupos, incluidas las alternativas que
+se comparan con la segmentación adoptada.
+
 \subsection{Motivación y brecha de investigación}
 \label{sec:motivacion}
 
@@ -76,7 +85,7 @@ consecuencias concretas. Quedó expuesta tras la implementación del mecanismo d
 pago GRD en 2020, cuando los grupos administrativos predefinidos utilizados
 para asignar la tasa de pago presentaron alta variabilidad interna que impidió
 un financiamiento equitativo. Como solución de contingencia se fijó en 2023 una
-tasa base única para toda la red~\citep{Cid2024}, pero esa medida no
+tasa base única para toda la red~\citep{Cid2024, FONASA2024}, pero esa medida no
 resuelve el problema de fondo: sigue sin existir una segmentación funcional de
 los hospitales que distinga sus verdaderos perfiles de producción.
 
@@ -85,7 +94,7 @@ funcional hospitalaria es escasa y carece de un marco reproducible que integre
 aprendizaje no supervisado con mecanismos robustos de limpieza, adaptados a un
 ecosistema de datos de calidad heterogénea. La experiencia internacional en
 sistemas complejos como el francés y el chino respalda la utilidad de la
-segmentación funcional (o \emph{análisis de conglomerados}) sobre datos de
+segmentación funcional mediante agrupamiento sobre datos de
 producción hospitalaria~\citep{Chrusciel2021, Liu2025}, pero su aplicación al
 caso chileno permanece escasamente explorada, en particular en lo relativo a
 controlar el ruido de codificación y severidad propio de los registros
@@ -214,10 +223,10 @@ hipótesis se contradice si algún grupo de la solución adoptada obtiene un
 Jaccard medio inferior a 0,60, o si en alguno de los dos sentidos de evaluación
 la razón WSS/TSS no es inferior a esa referencia.
 
-Ambas referencias se fijaron durante la revisión de este trabajo, con los
-resultados ya conocidos; por ello operan como criterios de interpretación y no
-confieren carácter confirmatorio al contraste. Además, los umbrales de
-\citet{Hennig2007} se calibraron para remuestreo con reposición, de modo que con
+Ninguna de las dos referencias depende de los resultados: el umbral de 0,60
+proviene de \citet{Hennig2007}, y $(n-K)/(n-1)$ es el valor esperado de la
+razón bajo una asignación aleatoria. Los umbrales de \citet{Hennig2007} se
+calibraron para remuestreo con reposición, de modo que con
 submuestreo deben leerse como orientativos. La relación con la clasificación
 administrativa del MINSAL no forma parte de la hipótesis: se describe en el
 objetivo específico~6, porque una concordancia baja muestra que las
@@ -242,12 +251,8 @@ similar, junto a la interpretación de los atributos que los definen) y un
 listado de hospitales con comportamiento atípico respecto de esos perfiles.
 
 Los resultados de este trabajo constituyen un insumo exploratorio para análisis
-posteriores de gestión hospitalaria, no una herramienta validada para auditoría
-o asignación de recursos. En particular, dado que el estudio no incorpora
-variables de costos, infraestructura, dotación de personal ni resultados
-clínicos, cualquier uso de estos perfiles para decisiones de financiamiento o
-gestión operativa requeriría complementarlos con esa información adicional. Su
-aporte principal es más modesto y más acotado: proveer evidencia estructurada y
+posteriores de gestión hospitalaria, con los límites de uso que se precisan en
+la Sección~\ref{sec:alcances}. Su aporte principal es más modesto y más acotado: proveer evidencia estructurada y
 reproducible sobre la configuración funcional de la red, basada en datos
 hospitalarios estandarizados, con un enfoque que, a diferencia de los estudios
 nacionales previos, integra la casuística CIE-10 y CIE-9-MC con criterios
@@ -375,7 +380,7 @@ brevemente el contenido de cada uno.
   \item \textbf{Capítulo 2. Antecedentes.}
         Se revisan los conceptos fundamentales del sistema GRD y su implementación
         en Chile, las clasificaciones clínicas CIE-10 y CIE-9-MC, la experiencia
-        internacional en perfilamiento hospitalario mediante clustering, y los
+        internacional en perfilamiento hospitalario mediante agrupamiento, y los
         antecedentes nacionales del Departamento de Ingeniería Informática de la
         USACH. Se presentan también las técnicas computacionales empleadas:
         aprendizaje no supervisado, reducción de dimensionalidad, detección de
@@ -386,7 +391,7 @@ brevemente el contenido de cada uno.
         presentan las fuentes de datos, los criterios de elegibilidad de
         hospitales, el proceso de extracción y construcción de variables a nivel
         institucional, el preprocesamiento y normalización, y el esquema de
-        clustering jerárquico y validación estadística aplicado.
+        agrupamiento jerárquico y validación estadística aplicado.
 
   \item \textbf{Capítulo 4. Resultados y análisis.}
         Se presentan y discuten los perfiles funcionales emergentes identificados
