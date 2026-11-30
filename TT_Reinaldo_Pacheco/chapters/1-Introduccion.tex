@@ -20,10 +20,11 @@ Se trata de \emph{grupos administrativos predefinidos}: categorías
 institucionales fijadas por infraestructura y no por la actividad clínica que
 cada establecimiento efectivamente resuelve. Esta lógica estructural no captura
 la heterogeneidad funcional real de la red, dado que hospitales con la misma
-etiqueta pueden resolver cargas de enfermedad radicalmente
+etiqueta pueden atender casuísticas radicalmente
 distintas~\citep{Havranek2023, Cid2024}.
 
-Para cuantificar esa carga de enfermedad, el sistema ha adoptado de forma
+Para clasificar los casos atendidos según su consumo esperado de recursos, el
+sistema ha adoptado de forma
 progresiva los Grupos Relacionados por el Diagnóstico (GRD), un estándar
 internacional que clasifica los egresos hospitalarios en categorías
 clínicamente coherentes y con consumo de recursos similar a partir del
@@ -51,6 +52,31 @@ asistencial, infraestructura o capacidad instalada: el perfil funcional describe
 \emph{qué} atiende un hospital, no \emph{qué tan bien} lo hace ni con \emph{qué
 recursos} cuenta para hacerlo.
 
+En este trabajo se distinguen cuatro dimensiones de la actividad asistencial de
+un hospital. La \textbf{producción asistencial} es el volumen de actividad
+realizada (egresos por año, cirugía mayor ambulatoria, uso de pabellón). La
+\textbf{casuística} (\textit{case-mix}) es la composición de los casos
+atendidos: qué diagnósticos, procedimientos y GRD concentra el hospital y qué
+tipo de pacientes atiende (edad, actividad obstétrica o pediátrica). La
+\textbf{severidad clínica} es la gravedad de los pacientes dentro de su GRD,
+registrada por los índices de severidad y de riesgo de mortalidad que asigna el
+agrupador. El \textbf{consumo esperado de recursos} es lo que mide el peso
+relativo GRD: la intensidad de recursos que el sistema asocia a cada tipo de
+caso. Cuando el texto se refiere conjuntamente a la severidad y al consumo
+esperado de recursos usa el término \textbf{complejidad clínica}, que no debe
+confundirse con el \emph{nivel de complejidad} administrativo del MINSAL,
+basado en infraestructura. El perfil funcional integra estas cuatro dimensiones
+junto con las modalidades de ingreso y egreso.
+
+Para el procedimiento analítico se emplea una terminología fija. El
+\textbf{agrupamiento} (\textit{clustering}) es el método que reúne hospitales
+según su similitud; cada conjunto resultante es un \textbf{grupo}, y el conjunto
+de grupos adoptado como resultado del trabajo es la \textbf{segmentación}. Un
+grupo pasa a denominarse \textbf{perfil funcional} cuando se interpreta según
+la actividad que lo caracteriza. El término \textbf{partición} se reserva para
+cualquier división de los hospitales en grupos, incluidas las alternativas que
+se comparan con la segmentación adoptada.
+
 \subsection{Motivación y brecha de investigación}
 \label{sec:motivacion}
 
@@ -59,7 +85,7 @@ consecuencias concretas. Quedó expuesta tras la implementación del mecanismo d
 pago GRD en 2020, cuando los grupos administrativos predefinidos utilizados
 para asignar la tasa de pago presentaron alta variabilidad interna que impidió
 un financiamiento equitativo. Como solución de contingencia se fijó en 2023 una
-tasa base única para toda la red~\citep{Cid2024}, pero esa medida no
+tasa base única para toda la red~\citep{Cid2024, FONASA2024}, pero esa medida no
 resuelve el problema de fondo: sigue sin existir una segmentación funcional de
 los hospitales que distinga sus verdaderos perfiles de producción.
 
@@ -68,52 +94,27 @@ funcional hospitalaria es escasa y carece de un marco reproducible que integre
 aprendizaje no supervisado con mecanismos robustos de limpieza, adaptados a un
 ecosistema de datos de calidad heterogénea. La experiencia internacional en
 sistemas complejos como el francés y el chino respalda la utilidad de la
-segmentación funcional (o \emph{análisis de conglomerados}) sobre datos de
+segmentación funcional mediante agrupamiento sobre datos de
 producción hospitalaria~\citep{Chrusciel2021, Liu2025}, pero su aplicación al
 caso chileno permanece escasamente explorada, en particular en lo relativo a
 controlar el ruido de codificación y severidad propio de los registros
 administrativos.
 
-Esta investigación surge de esa brecha: sin una caracterización funcional,
-reproducible y estadísticamente rigurosa, no es posible determinar si las
-diferencias observadas entre hospitales responden a ineficiencias de gestión o a
-cargas de enfermedad estructuralmente distintas. Disponer de esa
-caracterización permitiría comparar a los establecimientos sobre bases más
-equivalentes y generar insumos analíticos que apoyen la comprensión de la
-estructura funcional de la red asistencial pública.
-
-\subsection{Contribución esperada}
-\label{sec:impacto}
-
-Esta investigación tiene como propósito generar una caracterización funcional de
-los hospitales públicos chilenos de alta y mediana complejidad a partir de los
-registros GRD del período 2019--2024. Su principal resultado es un conjunto de
-perfiles asistenciales emergentes (grupos de establecimientos con casuística
-similar, junto a la interpretación de los atributos que los definen) y un
-listado de hospitales con comportamiento atípico respecto de esos perfiles.
-
-Los resultados de este trabajo constituyen un insumo exploratorio para análisis
-posteriores de gestión hospitalaria, no una herramienta validada para auditoría
-o asignación de recursos. En particular, dado que el estudio no incorpora
-variables de costos, infraestructura, dotación de personal ni resultados
-clínicos, cualquier uso de estos perfiles para decisiones de financiamiento o
-gestión operativa requeriría complementarlos con esa información adicional. Su
-aporte principal es más modesto y más acotado: proveer evidencia estructurada y
-reproducible sobre la configuración funcional de la red, basada en datos
-hospitalarios estandarizados, un enfoque que actualmente no existe a nivel
-nacional. La comparación de los perfiles obtenidos con la clasificación
-administrativa vigente y con la evidencia nacional e internacional permite,
-además, identificar convergencias y divergencias que pueden motivar futuras
-líneas de investigación.
+Esta investigación surge de esa brecha: sin una caracterización funcional
+reproducible, las comparaciones entre hospitales no pueden separar las
+diferencias que se deben a atender casuísticas distintas de las que podrían
+deberse a otros factores, como la gestión. Esta investigación aborda la primera
+parte de ese problema: describir qué hospitales atienden una casuística similar,
+como insumo analítico para comprender la estructura funcional de la red
+asistencial pública.
 
 \section{Descripción del problema}
 \label{sec:problema}
 
 Como se estableció en la Sección~\ref{sec:antecedentes}, no existe hoy una
 caracterización funcional de los hospitales públicos chilenos que permita
-distinguir, con base en su producción clínica real, si la posición relativa de
-un establecimiento responde a ineficiencias de gestión o a cargas de enfermedad
-estructuralmente distintas. Esta sección describe las dos dificultades
+describir, con base en su actividad clínica registrada, qué establecimientos
+atienden una casuística similar. Esta sección describe las dos dificultades
 concretas que deben resolverse para construir esa caracterización a partir de
 los datos disponibles: la calidad heterogénea de la fuente y su escala técnica.
 
@@ -129,7 +130,7 @@ procesamiento sistemático e imposibilita la revisión manual.
 El problema de investigación es, por tanto, la ausencia de una metodología
 integrada, reproducible y estadísticamente rigurosa que transforme estos datos
 administrativos en una caracterización funcional de los hospitales, capaz de
-aislar el ruido de codificación y severidad, distinguir perfiles asistenciales
+aislar el ruido de codificación y severidad, distinguir perfiles funcionales
 reales e identificar establecimientos atípicos, más allá de la clasificación
 administrativa vigente.
 
@@ -137,23 +138,21 @@ administrativa vigente.
 \label{sec:pregunta}
 
 \begin{quote}
-\textbf{¿Qué perfiles asistenciales y funcionales emergen al agrupar los hospitales 
-públicos de alta y mediana complejidad según sus datos de producción GRD del 
-período 2019--2024, y qué grado de concordancia y compactación en bloques de
-variables retenidos presenta esa segmentación respecto de la clasificación
-administrativa vigente?}
+\textbf{¿Qué perfiles funcionales emergen al agrupar los hospitales públicos de
+alta y mediana complejidad según sus indicadores GRD del período 2019--2024, qué
+estabilidad y cohesión presentan esos grupos, y en qué coinciden y en qué
+difieren de la clasificación administrativa del MINSAL?}
 \end{quote}
 
 De esta interrogante principal se desprenden las siguientes preguntas
 secundarias:
 
 \begin{enumerate}
-  \item ¿Cuáles son los atributos dominantes de casuística y complejidad que
-        definen la identidad de cada grupo, permitiendo una interpretación
-        clínica y operativa de los perfiles funcionales generados?
-  \item ¿Qué establecimientos presentan un comportamiento divergente respecto de
-        los perfiles consolidados y cuál es la relevancia de su detección para
-        garantizar un análisis comparativo equitativo?
+  \item ¿Qué atributos de producción, casuística y complejidad distinguen a
+        cada grupo y permiten interpretar los perfiles funcionales
+        identificados?
+  \item ¿Qué establecimientos se apartan de la red o de su grupo asignado
+        según criterios multivariados de atipicidad?
   \item ¿Qué grado de concordancia o discrepancia presentan los grupos funcionales 
         emergentes al ser contrastados con la clasificación administrativa oficial 
         del Ministerio de Salud?
@@ -162,43 +161,105 @@ secundarias:
 \section{Solución propuesta}
 \label{sec:solucion}
 
-Frente a este problema, la solución propuesta consiste en un pipeline
-reproducible de aprendizaje no supervisado que, a partir de los datos GRD
-agregados por hospital del período 2019--2024, construye indicadores
-institucionales de producción, complejidad, severidad, diversidad diagnóstica y
-casuística clínica, y aplica un algoritmo de agrupamiento (\textit{clustering}
-jerárquico) sobre dichos indicadores para obtener una segmentación funcional de
-la red. La solución se complementa con la validación estadística de los grupos
-obtenidos, la detección de hospitales atípicos y el contraste con la
-clasificación administrativa del Ministerio de Salud. El detalle metodológico
-de este pipeline se desarrolla en el Capítulo~\ref{cap:metodologia}.
+La solución consiste en un flujo reproducible de procesamiento y aprendizaje
+no supervisado que transforma registros GRD en una caracterización funcional
+hospitalaria. Sus entradas, procesos y salidas se organizan de la siguiente
+forma:
+
+\begin{description}
+  \item[Entradas.] Registros de egresos GRD del período 2019--2024 y la
+    información de establecimientos necesaria para delimitar los 65 hospitales
+    públicos de alta y mediana complejidad elegibles. La clasificación del
+    MINSAL se reserva para el contraste posterior.
+  \item[Procesamiento.] Se estandarizan y depuran los registros, se clasifica
+    la actividad asistencial y se construyen indicadores de producción,
+    casuística, severidad, consumo esperado de recursos y diversidad
+    diagnóstica. Las 63 variables de casuística se reducen mediante PCA a ocho
+    componentes, que se integran con 27 indicadores directos en una matriz de
+    $65\times35$. Cada fila representa un hospital y cada columna una
+    característica institucional. Sobre esta matriz, tras el preprocesamiento,
+    se aplica agrupamiento jerárquico de Ward; posteriormente se caracteriza
+    la partición y se explora el grupo mayoritario.
+  \item[Salidas.] Asignaciones de los hospitales a perfiles funcionales,
+    descripción de los atributos de cada perfil, marcas de atipicidad y un
+    contraste descriptivo con la clasificación administrativa del MINSAL.
+    Estas salidas se acompañan de medidas de cohesión, separación,
+    estabilidad y sensibilidad para delimitar su interpretación.
+\end{description}
+
+La cohesión y separación de las alternativas se describen mediante Silhouette,
+Calinski--Harabasz y Davies--Bouldin. La estabilidad de la solución adoptada se
+evalúa con 100 submuestras sin reposición de 52 de los 65 hospitales, mediante
+ARI, NMI y Jaccard. Este procedimiento es distinto de los 5.000 remuestreos
+bootstrap de hospitales, con reposición, utilizados para obtener intervalos de
+las diferencias de dispersión WSS/TSS en la comparación por bloques de
+variables. La concordancia con el MINSAL se describe mediante ARI y NMI, y la
+atipicidad combina Isolation Forest, distancia al centroide y Silhouette
+individual. Los grupos se construyen a partir de indicadores hospitalarios;
+los egresos individuales se utilizan para elaborar esos indicadores.
+El procedimiento y el alcance de cada evaluación se desarrollan en el
+Capítulo~\ref{cap:metodologia}.
 
 \subsection{Hipótesis de trabajo}
 \label{sec:hipotesis}
 
-Se plantea como hipótesis de trabajo que una segmentación funcional basada en
-indicadores GRD de producción, complejidad y casuística permite identificar
-perfiles funcionales con cohesión y estabilidad interna evaluables en los
-hospitales públicos chilenos de alta y mediana complejidad. La estabilidad se
-evalúa exclusivamente como propiedad de la solución Ward bajo submuestreo. Su
-relación con la clasificación administrativa vigente se examina mediante medidas
-de concordancia y de compactación evaluadas en variables no utilizadas para
-construir cada partición, sin interpretar el contraste como una prueba de
-superioridad entre clasificaciones.
+Se plantea como hipótesis de trabajo que el agrupamiento jerárquico de Ward,
+aplicado a indicadores GRD de producción, casuística y complejidad de los 65
+hospitales públicos de alta y mediana complejidad, produce grupos que se
+reproducen al retirar una fracción de los hospitales y que son más compactos
+que lo esperable por azar en variables que no participaron en su construcción.
 
-Esta hipótesis se sustenta en cuatro antecedentes desarrollados en el
-Capítulo~\ref{cap:marco}: en primer lugar, la evidencia nacional que reporta baja coherencia
-interna de la clasificación administrativa del MINSAL respecto de la
-casuística real de los hospitales~\citep{Carlier2020, Giglio2021,
-Villalobos2016}; en segundo lugar, la evidencia internacional de tipologías hospitalarias
-construidas a partir de datos de producción~\citep{Chrusciel2021, Liu2025}; en tercer lugar, la
-disponibilidad, en los registros GRD chilenos, de variables capaces de
-representar casuística y complejidad clínica de forma estandarizada, y finalmente, la
-escasez de estudios que integren, para el caso chileno, dimensiones clínicas
-junto con criterios explícitos de estabilidad y detección de atipicidad. Los
-criterios operacionales concretos para evaluar homogeneidad y estabilidad, así
-como las pruebas estadísticas empleadas para contrastar la hipótesis, se
-definen en el Capítulo~\ref{cap:metodologia}.
+La hipótesis se evalúa con dos criterios. La reproducción de los grupos se mide
+con el índice de Jaccard medio de cada grupo de la solución adoptada en 100
+submuestras sin reposición del 80\,\% de los hospitales, interpretado según
+\citet{Hennig2007}: un valor de 0,75 o más indica un grupo estable, uno entre
+0,60 y 0,75 un patrón cuya composición exacta es dudosa, y uno inferior a 0,60
+un grupo no confiable. La compactación se mide con la razón WSS/TSS (dispersión
+dentro de los grupos sobre dispersión total) al agrupar con un bloque de
+variables y evaluar en el otro, frente a su valor esperado bajo una asignación
+aleatoria con los mismos tamaños de grupo, $(n-K)/(n-1)$, donde $n$ es el
+número de hospitales y $K$ el número de grupos de la solución adoptada. La
+hipótesis se contradice si algún grupo de la solución adoptada obtiene un
+Jaccard medio inferior a 0,60, o si en alguno de los dos sentidos de evaluación
+la razón WSS/TSS no es inferior a esa referencia.
+
+Ninguna de las dos referencias depende de los resultados: el umbral de 0,60
+proviene de \citet{Hennig2007}, y $(n-K)/(n-1)$ es el valor esperado de la
+razón bajo una asignación aleatoria. Los umbrales de \citet{Hennig2007} se
+calibraron para remuestreo con reposición, de modo que con
+submuestreo deben leerse como orientativos. La relación con la clasificación
+administrativa del MINSAL no forma parte de la hipótesis: se describe en el
+objetivo específico~6, porque una concordancia baja muestra que las
+asignaciones difieren, pero no indica cuál de las dos clasificaciones es más
+útil.
+
+La hipótesis se apoya en la evidencia nacional que reporta baja coherencia
+interna de la clasificación del MINSAL respecto de la casuística de los
+hospitales~\citep{Carlier2020, Giglio2021, Villalobos2016} y en la evidencia
+internacional de tipologías hospitalarias construidas con datos de
+producción~\citep{Chrusciel2021, Liu2025}, ambas desarrolladas en el
+Capítulo~\ref{cap:marco}.
+
+\subsection{Contribución esperada}
+\label{sec:impacto}
+
+Esta investigación tiene como propósito generar una caracterización funcional de
+los hospitales públicos chilenos de alta y mediana complejidad a partir de los
+registros GRD del período 2019--2024. Su principal resultado es un conjunto de
+perfiles funcionales emergentes (grupos de establecimientos con casuística
+similar, junto a la interpretación de los atributos que los definen) y un
+listado de hospitales con comportamiento atípico respecto de esos perfiles.
+
+Los resultados de este trabajo constituyen un insumo exploratorio para análisis
+posteriores de gestión hospitalaria, con los límites de uso que se precisan en
+la Sección~\ref{sec:alcances}. Su aporte principal es más modesto y más acotado: proveer evidencia estructurada y
+reproducible sobre la configuración funcional de la red, basada en datos
+hospitalarios estandarizados, con un enfoque que, a diferencia de los estudios
+nacionales previos, integra la casuística CIE-10 y CIE-9-MC con criterios
+explícitos de estabilidad y de atipicidad. La comparación de los perfiles
+obtenidos con la clasificación administrativa vigente y con la evidencia
+nacional e internacional permite, además, identificar convergencias y
+divergencias que pueden motivar futuras líneas de investigación.
 
 \section{Objetivos y alcances del proyecto}
 \label{sec:objetivos}
@@ -207,29 +268,37 @@ definen en el Capítulo~\ref{cap:metodologia}.
 \label{sec:objetivo-general}
 
 Caracterizar los perfiles funcionales de los hospitales públicos chilenos de
-alta y mediana complejidad, con fines de comparabilidad institucional e
-identificación de casos atípicos, mediante aprendizaje no supervisado sobre
-datos GRD del período 2019--2024.
+alta y mediana complejidad, mediante aprendizaje no supervisado sobre datos GRD
+del período 2019--2024, para describir qué establecimientos comparten una
+actividad asistencial similar y cuáles se apartan de ella.
 
 \subsection{Objetivos específicos}
 \label{sec:objetivos-especificos}
 
 \begin{enumerate}
-  \item Construir una matriz institucional comparable de producción,
-        complejidad y casuística clínica, mediante la depuración, integración
-        y agregación de los registros GRD del período 2019--2024.
-  \item Determinar una segmentación funcional de los hospitales, mediante
-        agrupamiento jerárquico y criterios predefinidos de cohesión,
-        separación y estabilidad interna bajo submuestreo.
-  \item Caracterizar los perfiles obtenidos en términos de sus diferencias
-        clínicas y operativas, mediante indicadores descriptivos y análisis
-        post-hoc.
-  \item Identificar los establecimientos atípicos respecto de los perfiles
-        funcionales, mediante criterios multivariados de singularidad.
+  \item Construir una matriz institucional de producción, casuística y
+        complejidad, mediante la depuración, integración y agregación de los
+        registros GRD del período 2019--2024, para representar a cada hospital
+        como una fila de indicadores agregados de su actividad asistencial.
+  \item Determinar una segmentación funcional de los hospitales públicos de
+        alta y mediana complejidad, mediante agrupamiento jerárquico de Ward,
+        con criterios explícitos de cohesión, separación e interpretación
+        clínica, para caracterizar de forma diferenciada su actividad
+        asistencial.
+  \item Evaluar la estabilidad de la segmentación adoptada, mediante
+        submuestreo repetido y análisis de sensibilidad a decisiones
+        metodológicas, para determinar qué grupos se reproducen al perturbar
+        la muestra y el diseño.
+  \item Caracterizar los perfiles obtenidos, mediante medianas, rangos y
+        tamaños de efecto de los indicadores clínico-operativos, para
+        interpretar las diferencias que distinguen a cada grupo.
+  \item Identificar los establecimientos atípicos respecto de la red y de su
+        grupo asignado, mediante criterios multivariados de singularidad, para
+        señalar los casos cuya asignación debe interpretarse con cautela.
   \item Contrastar la segmentación funcional con la clasificación
-        administrativa del MINSAL, mediante medidas de concordancia y de
-        compactación evaluada en bloques de variables retenidos, sin establecer
-        superioridad entre clasificaciones.
+        administrativa del MINSAL, mediante índices de concordancia y medidas
+        de dispersión en las variables que no participaron en cada
+        agrupamiento, para describir en qué coinciden y en qué difieren.
 \end{enumerate}
 
 \subsection{Alcances}
@@ -267,17 +336,28 @@ concretas de política pública o administrativa.
 \section{Metodologías y herramientas utilizadas}
 \label{sec:metodologias}
 
-Para abordar el problema se empleó un flujo de análisis basado en el marco
-CRISP-DM (\textit{Cross-Industry Standard Process for Data Mining})
-~\citep{Chapman2000}, que integra la comprensión de los datos, la
-preparación y reducción de dimensionalidad, el modelado mediante
-aprendizaje no supervisado, la validación estadística de los grupos y la
-detección de anomalías. El trabajo se implementa íntegramente en Python,
-con un pipeline documentado y reproducible. La justificación conceptual de
-este marco frente a alternativas, el detalle de las herramientas de
-desarrollo empleadas y los parámetros de reproducibilidad del pipeline se
-presentan en la Sección~\ref{sec:crisp-dm} y en el
-Capítulo~\ref{cap:metodologia}.
+El trabajo se organiza mediante CRISP-DM
+(\textit{Cross-Industry Standard Process for Data Mining})~\citep{Chapman2000}
+y se implementa en Python. Su aporte informático se concreta en la integración
+de archivos GRD heterogéneos, la aplicación de reglas documentadas de limpieza
+y clasificación de actividad, la construcción de indicadores hospitalarios y
+la transformación de la casuística en una matriz institucional. Los scripts
+permiten generar las asignaciones, tablas y análisis a partir de ese flujo,
+con parámetros y semillas documentados. El procedimiento y sus artefactos se
+detallan en el Capítulo~\ref{cap:metodologia} y en las
+Secciones~\ref{anexo:parametros} y~\ref{anexo:repositorio}.
+
+PCA reduce la dimensionalidad de la casuística, Ward construye los grupos e
+Isolation Forest aporta uno de los criterios de atipicidad. LASSO selecciona
+variables en el análisis complementario de la etiqueta administrativa del
+MINSAL, mientras que los algoritmos alternativos permiten examinar la
+sensibilidad de la partición. La evaluación integra caracterización
+descriptiva, estabilidad bajo submuestreo y sensibilidad interna. En
+particular, agrupar con un bloque de variables y evaluar en otro reduce su
+reutilización directa, pero ambos bloques proceden de los mismos hospitales y
+período; por ello, esta evaluación interna no acredita independencia
+estadística ni constituye una validación externa. La justificación del marco
+se presenta en la Sección~\ref{sec:crisp-dm}.
 
 Asimismo, en cumplimiento de las directrices académicas e institucionales sobre integridad científica de la Universidad de Santiago de Chile, se deja constancia de que el desarrollo conceptual, diseño metodológico, procesamiento de datos, análisis estadístico, interpretación de resultados y conclusiones presentadas en este trabajo de titulación son de autoría y responsabilidad intelectual exclusiva del estudiante. Se utilizaron herramientas de inteligencia artificial generativa (GPT 5.6 Terra) de manera complementaria y acotada como apoyo en la asistencia de redacción, estilo \LaTeX{} y depuración de scripts computacionales.
 
@@ -300,7 +380,7 @@ brevemente el contenido de cada uno.
   \item \textbf{Capítulo 2. Antecedentes.}
         Se revisan los conceptos fundamentales del sistema GRD y su implementación
         en Chile, las clasificaciones clínicas CIE-10 y CIE-9-MC, la experiencia
-        internacional en perfilamiento hospitalario mediante clustering, y los
+        internacional en perfilamiento hospitalario mediante agrupamiento, y los
         antecedentes nacionales del Departamento de Ingeniería Informática de la
         USACH. Se presentan también las técnicas computacionales empleadas:
         aprendizaje no supervisado, reducción de dimensionalidad, detección de
@@ -311,10 +391,10 @@ brevemente el contenido de cada uno.
         presentan las fuentes de datos, los criterios de elegibilidad de
         hospitales, el proceso de extracción y construcción de variables a nivel
         institucional, el preprocesamiento y normalización, y el esquema de
-        clustering jerárquico y validación estadística aplicado.
+        agrupamiento jerárquico y validación estadística aplicado.
 
   \item \textbf{Capítulo 4. Resultados y análisis.}
-        Se presentan y discuten los perfiles asistenciales emergentes identificados
+        Se presentan y discuten los perfiles funcionales emergentes identificados
         por el pipeline, incluyendo la caracterización clínica de cada grupo, la
         detección de establecimientos atípicos y el contraste con la clasificación
         administrativa del Ministerio de Salud.

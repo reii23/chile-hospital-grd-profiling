@@ -18,8 +18,7 @@ perfiles finales. A esto se suma que el objetivo  no es optimizar un
 predictor sino describir la configuración funcional de la red hospitalaria, de
 modo que la evaluación no puede apoyarse únicamente en la clasificación
 administrativa del MINSAL, que sirve como referencia de contraste pero no como
-criterio de validación directa de la segmentación funcional, al estar basada
-en infraestructura y no en casuística clínica. Finalmente, al separar conceptualmente las etapas de
+criterio de validación directa de la segmentación funcional. Finalmente, al separar conceptualmente las etapas de
 preparación, modelado y evaluación, el marco facilita comparar distintas
 configuraciones del pipeline sin mezclar las decisiones propias de cada fase.
 
@@ -33,9 +32,9 @@ entre años y la identificación de problemas de calidad. La preparación de los
 datos abarca la estandarización, limpieza y transformación de los registros, la
 construcción de variables institucionales, la reducción dimensional de la
 casuística y el preprocesamiento previo al modelado. El modelado corresponde a la
-ejecución del clustering jerárquico aglomerativo en dos niveles, incluyendo la
+ejecución del agrupamiento jerárquico aglomerativo en dos niveles, incluyendo la
 elección del algoritmo, la selección del número de grupos y la subdivisión del
-núcleo mayoritario. La evaluación comprende la validación estadística de los
+núcleo mayoritario. La evaluación comprende la caracterización descriptiva de los
 grupos, el submuestreo para estabilidad, la selección de variables relevantes, el
 contraste con la clasificación administrativa del MINSAL y la detección de
 establecimientos atípicos. Por último, el despliegue se materializa, dentro del
@@ -51,7 +50,7 @@ ejecución se realizan en Linux Mint 22.3 (base Ubuntu 24.04) sobre equipo perso
 con procesador AMD Ryzen AI 7 350, 24 GB RAM y SSD NVMe. No se requiere
 infraestructura de servidores adicional.}, elegido porque permite integrar en un
 mismo entorno el procesamiento de datos, el modelado estadístico y la generación
-de visualizaciones, y porque las librerías de clustering, validación e
+de visualizaciones, y porque las librerías de agrupamiento, validación e
 interpretación empleadas están disponibles de forma nativa en este lenguaje.
 Las versiones utilizadas y sus roles en el pipeline se detallan en la
 Tabla~\ref{tab:software}.
@@ -60,48 +59,52 @@ Tabla~\ref{tab:software}.
 \centering
 \caption{Librerías principales del pipeline y sus roles}
 \label{tab:software}
-\begin{tabular}{lll}
+\begin{tabularx}{\textwidth}{ll>{\raggedright\arraybackslash}X}
 \hline
 \textbf{Librería} & \textbf{Versión} & \textbf{Rol en el pipeline} \\
 \hline
 \texttt{pandas}      & 2.2.3  & Manipulación y transformación de datos \\
 \texttt{numpy}       & 1.26.4 & Cálculo numérico \\
-\texttt{scikit-learn}& 1.4.2  & Clustering, métricas de validación y reducción de dimensionalidad \\
+\texttt{scikit-learn} & 1.4.2  & Agrupamiento, métricas de validación y reducción de dimensionalidad~\citep{Pedregosa2011} \\
 \texttt{scipy}       & 1.13.1 & Pruebas estadísticas de contraste entre grupos \\
 \texttt{statsmodels} & 0.14.2 & Modelos estadísticos complementarios \\
 \texttt{matplotlib}  & 3.8.4  & Visualizaciones \\
 \texttt{seaborn}     & 0.13.2 & Visualizaciones estadísticas \\
 \texttt{pyarrow}     & 16.1.0 & Almacenamiento intermedio en formato Parquet \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-El pipeline se organiza en una estructura modular con tres componentes que
-garantizan reproducibilidad. El paquete \texttt{src/} encapsula la lógica
-reutilizable en tres subpaquetes: \texttt{src/etl/} (mapeadores CIE-10 y
-CIE-9-MC, construcción de indicadores, diversidad y variables extendidas),
-\texttt{src/modeling/} (ensamblado de la matriz institucional, reducción
-dimensional, métodos de agrupamiento y comparación de particiones) y
-\texttt{src/utils/} (entrada/salida con validación de esquema y orden
-determinista). Los \textit{scripts} de \texttt{scripts/} ejecutan el pipeline de
-extremo a extremo de forma no interactiva: \texttt{build\_extended\_grd.py}
-consolida los archivos GRD anuales, \texttt{build\_dataset.py} construye la
-matriz institucional y el barrido de métricas Ward,
-\texttt{build\_hierarchical\_clustering.py} fija la partición reportada y la
-familia \texttt{analyze\_*.py} y \texttt{compare\_*.py} produce los contrastes
-estadísticos y los análisis de sensibilidad. Los \textit{notebooks} Jupyter
-(\texttt{01\_etl.ipynb}, \texttt{02\_eda.ipynb}, \texttt{03\_clustering.ipynb},
-\texttt{04\_xai\_outliers.ipynb}, \texttt{05\_clustering\_alternativos.ipynb})
-conservan el registro exploratorio del análisis. Los archivos
-\texttt{requirements.txt} declaran las versiones exactas de las dependencias de
-ejecución, mientras que \texttt{requirements-dev.txt} incorpora las herramientas
-de desarrollo y pruebas junto con esas dependencias. El archivo
-\texttt{pyproject.toml} consolida los metadatos del paquete y la configuración
-de \texttt{pytest}. Las semillas aleatorias están fijadas en el código
-(\texttt{RANDOM\_STATE = 42}), de modo que cualquier ejecución posterior
-reproduzca los mismos resultados. La verificación del comportamiento de los
-módulos se automatiza con \texttt{pytest} y \texttt{hypothesis} en el directorio
-\texttt{tests/}.
+La solución se organiza en tres capas con responsabilidades separadas: una
+biblioteca de funciones reutilizables (\texttt{src/}), que accede a los archivos
+solo mediante un módulo común de entrada y salida; los \textit{scripts} de
+\texttt{scripts/}, que orquestan cada etapa sin intervención manual y persisten
+sus resultados; y los artefactos Parquet y CSV de \texttt{data/processed/} y
+\texttt{reports/tables/}, de donde provienen todas las cifras del
+Capítulo~\ref{cap:resultados}. El flujo es lineal:
+\texttt{build\_extended\_grd.py} consolida los archivos anuales,
+\texttt{build\_dataset.py} construye los indicadores, la casuística reducida y
+la matriz, \texttt{build\_hierarchical\_clustering.py} fija la partición
+reportada y los \textit{scripts} de análisis la consumen. Todos obtienen el
+preprocesamiento desde \texttt{src/modeling/referencia.py}, de modo que se
+define en un solo lugar. Los \textit{notebooks} conservan el registro
+exploratorio y no forman parte de esa cadena. La responsabilidad y las
+dependencias de cada módulo se detallan en la Tabla~\ref{tab:modulos} del
+Anexo~\ref{anexo:repositorio}.
+
+El entorno de ejecución está fijado: \texttt{requirements.txt} declara las
+versiones exactas de las dependencias, \texttt{requirements-dev.txt} agrega las
+herramientas de prueba, y \texttt{pyproject.toml} consolida los metadatos del
+paquete y la configuración de \texttt{pytest}. Las semillas aleatorias están
+fijadas en el código (\texttt{RANDOM\_STATE = 42}). La verificación del
+software se realiza con 62 pruebas automatizadas, todas aprobadas: 11
+unitarias, 46 basadas en propiedades y 5 de regresión, que comprueban que el
+pipeline reproduce las cifras centrales del Capítulo~\ref{cap:resultados}
+(Tabla~\ref{tab:pruebas} del Anexo~\ref{anexo:repositorio}). La cobertura de
+sentencias del paquete \texttt{src/} es de 29,8\,\%. Estas pruebas comprueban
+la corrección computacional del pipeline, no la validez metodológica de los
+perfiles, que se examina con los análisis de estabilidad, sensibilidad y
+validación cruzada por bloques del Capítulo~\ref{cap:resultados}.
 
 Los datos fuente corresponden a los seis archivos GRD públicos del MINSAL para el
 período 2019--2024, disponibles en la plataforma Tablero GRD del Ministerio de
@@ -115,55 +118,35 @@ Anexo~\ref{anexo:repositorio}.
 \section{Comprensión del negocio}
 \label{sec:comprension-negocio}
 
-La etapa de comprensión del negocio en CRISP-DM tiene por propósito traducir
-el problema institucional en condiciones de éxito verificables y en restricciones
-operativas que orienten todas las decisiones metodológicas posteriores. Dado que
-los objetivos, la hipótesis y la descripción del problema se desarrollaron en el
-Capítulo~\ref{cap:introduccion}, esta sección se concentra en los aspectos que
-son propios del diseño analítico y que no quedaron explicitados allí.
+La etapa de comprensión del negocio de CRISP-DM traduce el problema en
+condiciones de éxito y restricciones que orientan el diseño. Como los
+objetivos, la hipótesis y el problema se desarrollaron en el
+Capítulo~\ref{cap:introduccion}, esta sección fija solo los aspectos propios del
+diseño analítico.
 
-En cuanto al criterio de éxito, este opera en dos dimensiones que se
-complementan entre sí. La primera es de naturaleza técnica y exige que los grupos
-resultantes presenten cohesión interna y separación mutua estadísticamente
-sustentables, evaluadas mediante el coeficiente de Silhouette, el índice de
-Calinski-Harabasz y el índice de Davies-Bouldin, respaldadas por pruebas de
-estabilidad a través de remuestreo. La segunda dimensión es de dominio y exige
-que cada perfil pueda caracterizarse con atributos de casuística y producción que
-tengan sentido desde la gestión sanitaria, más allá de constituir una partición
-matemáticamente óptima. Ambas dimensiones se complementan con un contraste descriptivo respecto de la
-clasificación administrativa del MINSAL: se examinan la concordancia entre
-particiones y la compactación de los grupos en bloques de variables no utilizados
-para construir cada partición. Este contraste no se interpreta como una prueba de
-superioridad de una clasificación sobre la otra, pues ambas responden a criterios
-distintos y la granularidad de las particiones también influye en su dispersión
-interna.
+El criterio de éxito tiene dos dimensiones. La técnica exige grupos con
+cohesión, separación y estabilidad, evaluadas con el coeficiente de Silhouette,
+los índices de Calinski-Harabasz y Davies-Bouldin, y submuestreo. La de dominio
+exige que cada perfil pueda describirse con atributos de casuística y
+producción interpretables para la gestión sanitaria. El contraste con la
+clasificación del MINSAL es descriptivo (Sección~\ref{sec:contraste-minsal}).
 
-En lo que respecta a las restricciones operativas, el proyecto se enmarca en
-tres definiciones que delimitan su alcance. La unidad de análisis es el hospital
-y no el paciente individual, por lo que todos los indicadores se construyen de
-forma agregada a nivel institucional a partir de los egresos. El análisis opera
-exclusivamente sobre los datos disponibles en la base GRD, excluyendo información
-de costos individuales y dotación de camas, de manera que el perfilamiento se
-fundamente en la actividad clínica registrada y no en la capacidad instalada.
-Por último, la reproducibilidad del proceso es un requisito transversal a todas
-las etapas, lo que implica que cada decisión metodológica debe quedar documentada
-y ser verificable, permitiendo replicar y actualizar el pipeline cuando se
-incorporen nuevos años de datos al sistema.
+El proyecto tiene tres restricciones operativas. La unidad de análisis es el
+hospital y no el paciente, por lo que los indicadores se agregan por
+establecimiento. Solo se usan los datos de la base GRD, sin costos ni dotación
+de camas, de modo que el perfil refleja la actividad clínica registrada y no la
+capacidad instalada. Por último, cada decisión metodológica debe quedar
+documentada y ser reproducible, para actualizar el pipeline cuando se
+incorporen nuevos años de datos.
 
-Esta definición de la unidad de análisis tiene una consecuencia directa sobre el
-tamaño muestral relevante para toda la inferencia estadística del trabajo. Si
-bien la base procesada contiene 5{,}808{,}515 egresos individuales, estos se
-agregan en indicadores institucionales, de modo que el clustering, las pruebas
-de significancia, la detección de atípicos y el contraste con la clasificación
-MINSAL operan sobre $n = 65$ hospitales, no sobre el volumen de egresos. El
-tamaño de la base de egresos permite construir indicadores institucionales
-estables (Sección~\ref{sec:elegibilidad}), pero no debe interpretarse como una
-fuente de alta potencia estadística para el análisis multivariado, que se
-realiza a nivel de establecimiento. Esta distinción es aún más relevante en el
-Nivel~2 (Sección~\ref{sec:nivel2-metodo}), donde el tamaño muestral efectivo se
-reduce a $n = 54$ hospitales y algunos subgrupos resultantes contienen apenas
-una o dos observaciones, lo que exige cautela en la interpretación de cualquier
-prueba estadística aplicada a esos subgrupos.
+Como los egresos se agregan en indicadores institucionales, el agrupamiento,
+las pruebas estadísticas, la detección de atípicos y el contraste con el MINSAL
+operan sobre $n = 65$ hospitales, y no sobre los 5.808.515 egresos. El volumen
+de la base da estabilidad a los indicadores (Sección~\ref{sec:elegibilidad}),
+pero no potencia estadística al análisis multivariado. En el Nivel~2
+(Sección~\ref{sec:nivel2-metodo}) el tamaño efectivo baja a $n = 54$ y algunos
+subgrupos tienen uno o dos hospitales, lo que exige cautela con cualquier
+prueba aplicada a ellos.
 
 \section{Comprensión de los datos}
 \label{sec:datos}
@@ -183,14 +166,14 @@ de cada archivo antes de cualquier proceso de limpieza o filtrado.
 \toprule
 \textbf{Año} & \textbf{Archivo} & \textbf{Registros} \\
 \midrule
-2019 & \texttt{GRD\_PUBLICO\_2019.txt} & 1{,}151{,}475 \\
-2020 & \texttt{GRD\_PUBLICO\_2020.txt} &   781{,}912 \\
-2021 & \texttt{GRD\_PUBLICO\_2021.txt} &   816{,}909 \\
-2022 & \texttt{GRD\_PUBLICO\_EXTERNO\_2022.txt} &   932{,}840 \\
-2023 & \texttt{GRD\_PUBLICO\_2023.txt} & 1{,}039{,}587 \\
-2024 & \texttt{GRD\_PUBLICO\_2024.txt} & 1{,}085{,}813 \\
+2019 & \texttt{GRD\_PUBLICO\_2019.txt} & 1.151.475 \\
+2020 & \texttt{GRD\_PUBLICO\_2020.txt} &   781.912 \\
+2021 & \texttt{GRD\_PUBLICO\_2021.txt} &   816.909 \\
+2022 & \texttt{GRD\_PUBLICO\_EXTERNO\_2022.txt} &   932.840 \\
+2023 & \texttt{GRD\_PUBLICO\_2023.txt} & 1.039.587 \\
+2024 & \texttt{GRD\_PUBLICO\_2024.txt} & 1.085.813 \\
 \midrule
-\textbf{Total} & & \textbf{5{,}808{,}536} \\
+\textbf{Total} & & \textbf{5.808.536} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -255,16 +238,10 @@ problema fue detectado durante la exploración inicial y condicionó directament
 el diseño del proceso de estandarización descrito en la etapa siguiente.
 
 El cambio del identificador de paciente de \texttt{CIP\_ENCRIPTADO}
-(2019--2023) a \texttt{ID\_BENEFICIARIO} (2024) se documenta en la
-Tabla~\ref{tab:heterogeneidad} por representar una discrepancia real entre
-los archivos fuente, pero no tiene consecuencias para este trabajo: la
-unidad de análisis es el hospital (Sección~\ref{sec:comprension-negocio}) y
-ninguna variable de la matriz institucional se construye a partir de la
-identidad de un paciente individual ni de su seguimiento entre años. En
-consecuencia, este campo se excluye deliberadamente de las columnas que el
-pipeline de extracción lee de los archivos originales, y no se requiere
-demostrar que ambos identificadores sean equivalentes ni comparables entre
-años para ningún indicador reportado en este trabajo.
+(2019--2023) a \texttt{ID\_BENEFICIARIO} (2024) no afecta este trabajo, porque
+la unidad de análisis es el hospital y ninguna variable se construye a partir
+de la identidad del paciente. Por eso, ese campo no se lee de los archivos
+originales.
 
 La Figura~\ref{fig:pipeline-datos} resume el flujo completo desde los registros
 originales hasta la matriz institucional preprocesada que sirve de entrada al
@@ -292,7 +269,7 @@ modelado.
 % Nodo 1
 \node[box, fill=blue!8] (raw)
     {\textbf{Registros originales}\\
-     6 archivos GRD 2019--2024 $\;\cdot\;$ \textbf{5{,}808{,}536 registros}};
+     6 archivos GRD 2019--2024 $\;\cdot\;$ \textbf{5.808.536 registros}};
 
 % Filtro 1
 \node[filter, below=of raw] (f1)
@@ -302,7 +279,7 @@ modelado.
 % Nodo 2
 \node[box, below=of f1, fill=blue!8] (clean)
     {\textbf{Registros depurados}\\
-     \textbf{5{,}808{,}515 registros} consolidados en un único archivo \texttt{parquet}};
+     \textbf{5.808.515 registros} consolidados en un único archivo \texttt{parquet}};
 
 % Filtro 2
 \node[filter, below=of clean] (f2)
@@ -368,48 +345,43 @@ consecuencia, una diferencia entre hospitales en las variables de comorbilidad n
 admite una lectura directa como diferencia en la carga clínica de los pacientes
 atendidos, porque puede originarse en la práctica de registro de cada centro.
 
-Esta limitación merece una precisión cuantitativa, porque la decisión de leer
-la totalidad de los campos de codificación (Sección~\ref{sec:variables}) la
-vuelve más visible en lugar de atenuarla. Los 65 hospitales elegibles utilizan
-campos más allá del quinto diagnóstico, con una profundidad que va de $0{,}73$ a
-$3{,}80$ diagnósticos adicionales por egreso, de modo que la variación en
-exhaustividad no afecta a un subconjunto marginal sino a toda la red. Al
-descomponer esa variación, el Servicio de Salud al que pertenece el
-establecimiento explica un $51\,\%$ de la varianza en profundidad de
-codificación, proporción que sugiere un componente institucional o
-administrativo y no puramente clínico. Dos elementos acotan esa lectura. Por
-una parte, la dispersión dentro de un mismo Servicio de Salud sigue siendo
-amplia (en Araucanía Sur la profundidad va de $1{,}28$ a $3{,}80$), por lo que
-el fenómeno no se reduce a un patrón regional homogéneo. Por otra, el aumento
-del promedio de comorbilidades al incorporar los campos completos correlaciona
-positivamente con la severidad media ($r = 0{,}64$) y con la mortalidad media
-($r = 0{,}58$) de cada establecimiento, es decir, se concentra donde la carga
-clínica registrada es mayor, lo que es coherente con un componente clínico
-genuino. Conviene subrayar que truncar los campos no controlaba este sesgo sino
-que lo encubría: bajo un techo de cinco diagnósticos, un hospital que codifica
-veinte y otro que codifica cinco resultaban indistinguibles. La cobertura
-completa hace la heterogeneidad de registro observable y, por lo mismo,
-obligatoria de declarar al interpretar cualquier comparación de comorbilidad
-entre establecimientos.
+Leer la totalidad de los campos de codificación (Sección~\ref{sec:variables})
+hace esta limitación más visible en lugar de atenuarla. Los 65 hospitales
+elegibles utilizan campos más allá del quinto diagnóstico, con una profundidad
+que va de $0{,}73$ a $3{,}80$ diagnósticos adicionales por egreso, de modo que
+la variación en exhaustividad afecta a toda la red y no a un subconjunto
+marginal.
+
+El Servicio de Salud al que pertenece cada establecimiento explica un
+$51\,\%$ de la varianza en profundidad de codificación, lo que sugiere un
+componente institucional y no puramente clínico. Dos elementos acotan esa
+lectura. La dispersión dentro de un mismo Servicio de Salud sigue siendo amplia
+(en Araucanía Sur, la profundidad va de $1{,}28$ a $3{,}80$). Además, el
+aumento del promedio de comorbilidades al incorporar los campos completos
+correlaciona con la severidad media ($r = 0{,}64$) y con la mortalidad media
+($r = 0{,}58$) de cada establecimiento, lo que es coherente con un componente
+clínico genuino.
+
+Truncar los campos no habría controlado este sesgo, sino que lo habría
+encubierto: con un techo de cinco diagnósticos, un hospital que codifica veinte
+y otro que codifica cinco resultan indistinguibles. La cobertura completa hace
+observable la heterogeneidad de registro y, por lo mismo, obliga a declararla
+al interpretar cualquier comparación de comorbilidad entre establecimientos.
 
 La segunda limitación se relaciona con la estabilidad longitudinal del sistema
 GRD y de la producción hospitalaria a lo largo del período. Esta limitación opera
 en tres dimensiones.
 
 La primera es la pandemia de COVID-19. Los años 2020 y 2021 presentan caídas
-bruscas en el volumen de registros, con 781{,}912 y 816{,}909 egresos
-respectivamente, frente a 1{,}151{,}475 en 2019, lo que refleja la contracción de
+bruscas en el volumen de registros, con 781.912 y 816.909 egresos
+respectivamente, frente a 1.151.475 en 2019, lo que refleja la contracción de
 la actividad electiva durante la crisis sanitaria. Esta disminución no fue uniforme entre
 hospitales: los centros de mayor complejidad reconvirtieron actividad hacia la
 atención de pacientes críticos, alterando temporalmente sus perfiles de
 casuística, índices de severidad, estancias medias y tasas de mortalidad
-registrada. Al calcular promedios institucionales sobre los seis años, los
-valores de 2020--2021 quedan incluidos con el mismo peso que los años de
-actividad normal, lo que puede atenuar diferencias funcionales reales entre
-establecimientos. Este efecto no puede eliminarse del pipeline de análisis, y
-constituye una razón adicional para interpretar los perfiles como una
-caracterización del período en su conjunto y no como representación de la
-actividad habitual pre o post pandemia.
+registrada. Como los promedios institucionales incluyen 2020--2021 con el mismo
+peso que los demás años, pueden atenuar diferencias funcionales reales entre
+establecimientos.
 
 La segunda dimensión es la transición del manual que rige la captura y el
 procesamiento de los egresos. Los años 2019 y 2020 operaron bajo la versión 4.0
@@ -437,23 +409,17 @@ Presupuestos N°~21.516 exigió registrar bajo estándares GRD el 100\,\% de la
 actividad de atención abierta, incluyendo la hospitalización diurna, lo que puede
 alterar la composición de los registros de 2023 y 2024 respecto a años anteriores.
 
-Estas tres dimensiones son inherentes a las fuentes públicas disponibles. Su
-efecto se mitiga parcialmente al trabajar con promedios institucionales sobre el
-período completo, pero no se elimina. Por ello, los resultados del perfilamiento
-deben entenderse como una caracterización del período 2019--2024 en su conjunto y
-no como una serie temporal de perfiles anuales, con un margen de error en los
-indicadores de complejidad mayor que el de las variables de volumen y estancia.
+Estas tres dimensiones son inherentes a las fuentes públicas. Los promedios
+sobre el período completo las atenúan, pero no las eliminan, por lo que los
+perfiles caracterizan el período 2019--2024 en su conjunto y no la actividad de
+cada año, con un margen de error mayor en los indicadores de complejidad que en
+los de volumen y estancia.
 
-La tercera limitación es de alcance, dado que la base no contiene información sobre
-dotación de personal, infraestructura física ni desenlaces clínicos post-alta.
-En consecuencia, el perfilamiento describe lo que los hospitales registran durante
-la hospitalización y no lo que producen en términos de salud de la población
-atendida. Esta restricción proviene del diseño original de la base, que no fue concebida
-para capturar resultados clínicos, y no puede resolverse mediante ningún proceso
-de limpieza o transformación de los datos, dado que la información simplemente no
-está registrada. Sin embargo, esta limitación es coherente con el objetivo del
-estudio, que busca caracterizar el perfil funcional de los establecimientos a
-partir de su actividad clínica registrada y no evaluar su desempeño en resultados.
+La tercera limitación es de alcance: la base no contiene información sobre
+dotación de personal, infraestructura física ni desenlaces clínicos posteriores
+al alta. Por eso, el perfilamiento describe lo que los hospitales registran
+durante la hospitalización y no los resultados en salud de la población
+atendida.
 
 \begin{table}[htbp]
 \centering
@@ -510,7 +476,7 @@ ejemplo en las secciones de la CIE-9-MC.
 \section{Preparación de los datos}
 \label{sec:etl}
 
-La etapa de preparación transforma los seis archivos anuales heterogéneos en 
+La etapa de preparación transforma los seis archivos anuales heterogéneos en
 una única base depurada y estandarizada a nivel de registro. El proceso se articula en cinco pasos secuenciales: estandarización y limpieza,
 clasificación de la actividad, aplicación de los criterios de elegibilidad,
 construcción de variables e ingeniería de características, y
@@ -534,7 +500,7 @@ equivalencia demostrada entre ambos campos.
 
 En esta fase además se descartan los registros con \texttt{COD\_HOSPITAL} vacío y
 aquellos cuya variable \texttt{TIPO\_ACTIVIDAD} no corresponde a ninguna de las
-modalidades reconocidas por el estándar GRD. De los 5{,}808{,}536 registros
+modalidades reconocidas por el estándar GRD. De los 5.808.536 registros
 originales, 21 fueron eliminados por estas razones, todos ellos del año 2019 y
 todos por presentar valores no estándar en \texttt{TIPO\_ACTIVIDAD}:
 específicamente las categorías \texttt{DESCONOCIDO} (18 registros) y
@@ -545,7 +511,7 @@ identifican el establecimiento tratante en la totalidad de sus filas. Cabe
 destacar que tampoco fue eliminado ningún registro por estancia negativa ni por
 fechas inválidas, dado que ambas condiciones se trataron mediante truncamiento y
 conversión a nulo respectivamente, conservando el registro en la base. El
-resultado es una base depurada de 5{,}808{,}515 registros, lo que confirma que
+resultado es una base depurada de 5.808.515 registros, lo que confirma que
 los archivos GRD presentan alta consistencia interna. Los seis archivos anuales depurados se consolidan en
 un único archivo en formato \texttt{parquet}, que permite su consulta eficiente
 sin necesidad de cargar el conjunto completo en memoria.
@@ -587,27 +553,25 @@ por tipo de actividad se presenta en la Tabla~\ref{tab:actividad}.
 \toprule
 \textbf{Tipo de actividad} & \textbf{Registros} & \textbf{\%} \\
 \midrule
-Hospitalización convencional     & 4{,}800{,}768 & 82{,}6 \\
-Cirugía mayor ambulatoria (CMA)  &   889{,}868   & 15{,}3 \\
-Hospitalización en urgencia      &    62{,}551   &  1{,}1 \\
-Hospitalización diurna           &    55{,}328   &  1{,}0 \\
+Hospitalización convencional     & 4.800.768 & 82{,}6 \\
+Cirugía mayor ambulatoria (CMA)  &   889.868   & 15{,}3 \\
+Hospitalización en urgencia      &    62.551   &  1{,}1 \\
+Hospitalización diurna           &    55.328   &  1{,}0 \\
 \midrule
-\textbf{Total}                   & \textbf{5{,}808{,}515} & \textbf{100{,}0} \\
+\textbf{Total}                   & \textbf{5.808.515} & \textbf{100{,}0} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-La decisión de separar la hospitalización diurna se verificó empíricamente en
-los 65 establecimientos elegibles. Aunque representa el 1{,}13\,% de los
-episodios inicialmente agrupados como hospitalización y su mediana institucional
-es 0{,}21\,\%, su distribución es heterogénea: cuatro establecimientos superan
-5\,% y uno alcanza 12{,}92\,%. Al excluirla de los denominadores hospitalarios,
-el cambio máximo en la estancia media es 14{,}83\,% y en el peso medio GRD es
-6{,}71\,%. Por tanto, conservarla mezclada con hospitalización nocturna podría
-alterar de forma diferencial el perfil de un subconjunto de establecimientos,
-aun cuando su incidencia nacional sea reducida. El detalle reproducible por
-establecimiento se reporta en el archivo
-\texttt{hospitalizacion\_diurna\_por\_establecimiento.csv}.
+La decisión de separar la hospitalización diurna se verificó en los 65
+establecimientos elegibles. Aunque representa el 1{,}13\,\% de los episodios
+inicialmente agrupados como hospitalización y su mediana por hospital es
+0{,}21\,\%, su distribución es heterogénea. Cuatro establecimientos superan el
+5\,\%, y en el más afectado, donde alcanza el 12{,}92\,\%, excluir esos egresos
+cambia la estancia media en 14{,}83\,\% y el peso medio GRD en 6{,}71\,\%. Por
+eso, incluirla puede alterar el perfil de algunos hospitales, aunque su
+incidencia nacional sea baja. Los numeradores, los denominadores y la regla de
+cálculo se presentan en la Tabla~\ref{tab:anexo-diurna} del Anexo.
 
 \subsection{Criterios de elegibilidad}
 \label{sec:elegibilidad}
@@ -664,6 +628,31 @@ final se evalúa en la Sección~\ref{sec:sensibilidad-elegibilidad}. El detalle
 de los siete establecimientos excluidos se presenta en la
 Tabla~\ref{tab:anexo-excluidos} del Anexo~\ref{anexo:hospitales}.
 
+Como los distintos análisis del trabajo operan sobre conjuntos de hospitales
+diferentes, la Tabla~\ref{tab:universos} resume cuál se utiliza en cada uno.
+Todos los resultados principales se calculan sobre los 65 hospitales
+elegibles; los demás conjuntos corresponden a pruebas de sensibilidad o de
+estabilidad que modifican deliberadamente ese universo.
+
+\begin{table}[htbp]
+\centering
+\caption{Conjunto de hospitales utilizado en cada análisis.}
+\label{tab:universos}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Análisis} & \textbf{Hospitales} & \textbf{Conjunto} \\
+\midrule
+Base depurada & 72 & Todos los establecimientos con egresos GRD en 2019--2024 (5.808.515 egresos) \\
+Matriz institucional, agrupamiento, caracterización, atípicos y contraste con MINSAL & 65 & Hospitales elegibles, con los seis años del período (5.756.850 egresos) \\
+Simulación del error según años disponibles & 65 & Hospitales elegibles, submuestreando de uno a cinco de sus años \\
+Estabilidad por submuestreo & 52 & En cada réplica, 80\,\% de los 65 hospitales elegibles, sorteados sin reposición \\
+Sensibilidad al criterio de elegibilidad & 72 & Base completa sin filtro temporal; la concordancia se calcula sobre los 65 hospitales comunes \\
+Sensibilidad temporal, composicional, de bloques y de variante diagnóstica & 65 & Hospitales elegibles, con la matriz recalculada según cada variante \\
+Exclusión previa de atípicos & 58 & Los 65 hospitales elegibles sin las siete marcas de Isolation Forest \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 
 \subsection{Construcción de variables e ingeniería de características}
 \label{sec:variables}
@@ -685,7 +674,7 @@ memoria de procesar 65 campos clínicos sobre 5{,}8 millones de registros, los
 conteos se acumulan columna a columna en vez de materializar una tabla extensa
 de todos los códigos. Así, el promedio de comorbilidades corresponde al número
 medio de diagnósticos secundarios registrados entre
-\texttt{DIAGNOSTICO2} y \texttt{DIAGNOSTICO35}, con rango teórico $[0,34]$,
+\texttt{DIAGNOSTICO2} y \texttt{DIAGNOSTICO35}, con rango teórico $[0;\,34]$,
 y los vectores ponderados de capítulos CIE-10 y de secciones CIE-9-MC reflejan
 la codificación completa del episodio.
 
@@ -724,7 +713,7 @@ severidad medio, índice de mortalidad medio. \\
 \addlinespace
 \raggedright Diversidad diagnóstica &
 Entropía de Shannon normalizada sobre la distribución de GRD, comorbilidades
-promedio por egreso (diagnósticos secundarios 2 a 35, rango teórico $[0,34]$). \\
+promedio por egreso (diagnósticos secundarios 2 a 35, rango teórico $[0;\,34]$). \\
 \addlinespace
 \raggedright Cirugía mayor ambulatoria &
 Tasa de CMA, peso medio de los GRD de CMA. \\
@@ -749,7 +738,7 @@ del establecimiento, mientras que los índices de severidad y mortalidad refleja
 la gravedad clínica de la población atendida.
 
 \textbf{Variables de diversidad diagnóstica:} Para cuantificar la amplitud del espectro clínico de cada hospital se emplea la
-entropía de Shannon normalizada sobre la distribución de GRD. Dada la
+entropía de Shannon~\citep{Shannon1948} normalizada sobre la distribución de GRD. Dada la
 distribución de frecuencias relativas $p_i$ de los $G$ grupos GRD distintos
 presentes en un hospital, el indicador se define como:
 
@@ -859,7 +848,7 @@ Estos tres vectores son, en sentido estricto, datos composicionales, pues cada
 fila es una distribución de proporciones que suma 1. Aplicar PCA y, más
 adelante, distancia euclidiana directamente sobre estas proporciones puede
 introducir el problema de la \emph{clausura composicional} (\textit{closure
-problem}). Como las partes deben sumar una constante, el incremento de una
+problem})~\citep{Aitchison1982}. Como las partes deben sumar una constante, el incremento de una
 proporción obliga necesariamente a la disminución de otras. Esto puede generar
 correlaciones y distancias artificiales que no reflejan diferencias reales en la
 actividad clínica. La Sección~\ref{sec:sensibilidad-composicional} define el
@@ -870,128 +859,48 @@ resultados del trabajo.
 \label{sec:pca-detalle}
 
 Sobre la matriz concatenada de casuística, previa estandarización de las
-proporciones, se aplica PCA. Dado que el vector de capítulos CIE-10 admite dos
+proporciones, se aplica PCA~\citep{Jolliffe2016}. Dado que el vector de capítulos CIE-10 admite dos
 construcciones, se evaluaron ambas variantes de forma independiente. La variante
-\emph{principal} considera únicamente el diagnóstico principal
+\emph{solo diagnóstico principal} considera únicamente el diagnóstico principal
 (\texttt{DIAGNOSTICO1}) de cada egreso, de modo que cada egreso aporta una
-unidad al capítulo de su causa de hospitalización. La variante \emph{ponderada}
+unidad al capítulo de su causa de hospitalización. La variante \emph{con diagnósticos secundarios}
 incorpora además los diagnósticos secundarios registrados, asignando peso
 $1{,}0$ al diagnóstico principal y $0{,}5$ a cada secundario, con el propósito
-de reflejar las comorbilidades del episodio sin que estas lleguen a dominar
-sobre el motivo principal de ingreso. La ponderación es, por tanto, por posición
+de incorporar las comorbilidades registradas dando mayor peso individual
+al diagnóstico principal. La ponderación es, por tanto, por posición
 del diagnóstico dentro del episodio y no por el peso relativo del GRD asignado.
-En el pipeline se utilizó la variante ponderada porque incorpora
+En el pipeline se utilizó la variante con diagnósticos secundarios porque incorpora
 los diagnósticos secundarios disponibles para representar la carga clínica
-registrada, manteniendo el diagnóstico principal con el doble de peso para que
-el motivo de ingreso siga siendo dominante. La elección no se justifica por la
-diferencia aislada de varianza acumulada: con $K=8$, la variante ponderada
-retiene $72{,}3\,\%$ frente a $71{,}8\,\%$ de la variante principal, una
+registrada. El diagnóstico principal recibe el doble de peso que cada
+secundario, aunque varios diagnósticos secundarios pueden sumar una contribución
+mayor que la del principal. La elección no se justifica por la
+diferencia aislada de varianza acumulada: con $K=8$, la variante con diagnósticos secundarios
+retiene $72{,}3\,\%$ frente a $71{,}8\,\%$ de la variante de solo diagnóstico principal, una
 diferencia pequeña que se reporta solo como antecedente descriptivo.
 
-La sensibilidad se evaluó reconstruyendo la matriz completa y aplicando Ward
-con $K=4$ bajo ambas variantes. La concordancia fue alta (ARI $=0{,}936$;
-NMI $=0{,}909$): los perfiles pediátrico y de especialización clínica se
-mantuvieron, y solo el Hospital San José de Parral pasó del grupo de carga
-clínica al núcleo generalista. La variante ponderada obtuvo un Silhouette de
-$0{,}399$, frente a $0{,}375$ con la variante principal. Estos resultados
-muestran que la decisión de incorporar diagnósticos secundarios tiene una
-influencia acotada, pero no nula, sobre la frontera entre esos dos grupos. No
-constituyen una prueba de superioridad, debido a que, ambas construcciones se evalúan en
-los mismos hospitales y período. Las asignaciones, la contingencia y las
-métricas de esta sensibilidad se conservan en los artefactos reproducibles del
-repositorio. La misma comparación de varianza se repite bajo una representación
-composicional alternativa (CLR) como parte del análisis definido en la
+La sensibilidad a la variante diagnóstica se evalúa reconstruyendo la matriz
+institucional y aplicando Ward con $K=4$ bajo ambas construcciones. Se comparan
+las particiones mediante ARI y NMI, se examinan las reasignaciones de hospitales
+y se reporta el Silhouette de cada solución. Los resultados se presentan en la
+Sección~\ref{sec:sensibilidad-diagnostica}. La comparación bajo una
+representación composicional alternativa se define en la
 Sección~\ref{sec:sensibilidad-composicional}.
 
-El número de componentes a retener se fija en $K=8$, decisión que se
-verificó empíricamente mediante un barrido de $K \in \{8, 9, 10, 11\}$
-evaluando el efecto de cada valor sobre las métricas de validación interna
-del clustering final (Tabla~\ref{tab:barrido-k-pca}). Con la variante
-ponderada, las 8 componentes explican el 72{,}3\,\% de la varianza acumulada
-de las 63 columnas de casuística. Incorporar componentes adicionales
-incrementa la varianza retenida, pero no mejora la calidad de la partición
-resultante. Por el contrario, al aumentar $K$ de 8 a 11 (el número mínimo
-que acumularía el 80\,\% de la varianza) el coeficiente de Silhouette desciende
-de $0{,}398$ a $0{,}379$, el índice de Calinski-Harabasz cae de $22{,}1$ a
-$19{,}6$ y el índice de Davies-Bouldin empeora de $0{,}994$ a $1{,}076$. Las
-soluciones con 9, 10 y 11 componentes conservan la misma partición de cuatro
-perfiles, pero no mejoran sus métricas internas. Se retienen, por tanto, las 8
-componentes por ofrecer el mejor balance entre las tres métricas de validación
-interna y la parsimonia de la representación, y no un porcentaje de varianza
-explicada fijado de antemano: agregar componentes de casuística más allá de
-este punto introduce dimensiones que degradan la cohesión y separación del
-clustering sin alterar la partición.
+Se retienen ocho componentes tras examinar alternativas de 8 a 11 componentes
+sobre la matriz de casuística estandarizada. Para cada alternativa se evalúan
+Silhouette, Calinski--Harabasz y Davies--Bouldin del agrupamiento Ward con $K=4$.
+La decisión considera conjuntamente esas métricas y la parsimonia de la
+representación; no responde a un porcentaje de varianza fijado de antemano.
+El detalle del barrido y su interpretación se presentan en el
+Anexo (Sección~\ref{anexo:pca}, Tabla~\ref{tab:barrido-k-pca}).
 
-\begin{table}[htbp]
-\centering
-\caption{Efecto del número de componentes PCA de casuística sobre las métricas de validación interna (Ward $K=4$).}
-\label{tab:barrido-k-pca}
-\begin{tabular}{c c c c c l}
-\toprule
-\textbf{$K$ (componentes)} & \textbf{Varianza acum.} & \textbf{Silhouette} & \textbf{CH} & \textbf{DB} & \textbf{Tamaños} \\
-\midrule
-\bfseries 8 & \bfseries 72{,}3\,\% & \bfseries 0{,}398 & \bfseries 22{,}1 & \bfseries 0{,}994 & 3, 54, 5, 3 \\
-9 & 75{,}2\,\% & 0{,}391 & 21{,}1 & 1{,}031 & 3, 54, 5, 3 \\
-10 & 77{,}7\,\% & 0{,}383 & 20{,}3 & 1{,}046 & 3, 54, 5, 3 \\
-11 & 80{,}0\,\% & 0{,}379 & 19{,}6 & 1{,}076 & 3, 54, 5, 3 \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{\textwidth}
-\normalsize\raggedright
-\textit{Nota.} CH corresponde al índice de Calinski--Harabasz (un valor mayor indica mejor separación entre grupos); DB corresponde al índice de Davies--Bouldin (un valor menor indica grupos más compactos y separados).
-\end{minipage}
-\end{table}
-
-Cada componente admite una lectura interpretable a partir de sus cargas. La
-Tabla~\ref{tab:cargas-pca} reporta, para cada una de las 8 componentes, las
-tres variables originales con mayor magnitud de carga y su signo, lo que
-permite sostener empíricamente su interpretación clínica en lugar de
-describirla solo en términos generales.
-
-{
-\setstretch{1.0}
-\setlength{\LTleft}{0pt}
-\setlength{\LTright}{\fill}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.4cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{3.45cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{3.45cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{3.45cm}@{}}
-\caption{Tres cargas de mayor magnitud por componente PCA de casuística.}
-\label{tab:cargas-pca} \\
-\toprule
-\textbf{Componente} & \textbf{Carga 1} & \textbf{Carga 2} & \textbf{Carga 3} \\
-\midrule
-\endfirsthead
-\multicolumn{4}{l}{\textit{Tabla~\thetable\ (continuación)}} \\
-\toprule
-\textbf{Componente} & \textbf{Carga 1} & \textbf{Carga 2} & \textbf{Carga 3} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\texttt{dim\_01} & $-$ Embarazo, parto y puerperio ($-0{,}24$) & $+$ Otros GRD fuera del Top-20 ($0{,}23$) & $-$ Procedimientos obstétricos ($-0{,}22$) \\
-\addlinespace[3pt]
-\texttt{dim\_02} & $-$ Enfermedades de la piel y tejido subcutáneo ($-0{,}27$) & $+$ Operaciones sobre el sistema nervioso ($0{,}24$) & $+$ Operaciones sobre el sistema endocrino ($0{,}23$) \\
-\addlinespace[3pt]
-\texttt{dim\_03} & $-$ Enfermedades del aparato circulatorio ($-0{,}32$) & $+$ Operaciones sobre el oído ($0{,}27$) & $+$ Malformaciones congénitas y anomalías cromosómicas ($0{,}25$) \\
-\addlinespace[3pt]
-\texttt{dim\_04} & $-$ PH procedimientos sobre extremidad superior ($-0{,}34$) & $-$ PH procedimientos sobre rodilla y extremidad inferior ($-0{,}31$) & $-$ Operaciones sobre el aparato musculoesquelético ($-0{,}31$) \\
-\addlinespace[3pt]
-\texttt{dim\_05} & $+$ Operaciones sobre el aparato respiratorio ($0{,}30$) & $-$ Enfermedades del ojo y sus anexos ($-0{,}27$) & $-$ Trastornos mentales y de comportamiento ($-0{,}26$) \\
-\addlinespace[3pt]
-\texttt{dim\_06} & $+$ Operaciones sobre el aparato digestivo ($0{,}37$) & $+$ Otros procedimientos diagnósticos y terapéuticos ($0{,}33$) & $+$ Operaciones sobre el sistema hemático y linfático ($0{,}32$) \\
-\addlinespace[3pt]
-\texttt{dim\_07} & $+$ PH colecistectomía laparoscópica ($0{,}36$) & $-$ MH trastornos del anteparto con complicaciones ($-0{,}33$) & $+$ PH cesárea ($0{,}26$) \\
-\addlinespace[3pt]
-\texttt{dim\_08} & $-$ Operaciones sobre el sistema endocrino ($-0{,}28$) & $+$ MH trastornos del anteparto con complicaciones ($0{,}26$) & $-$ Otros procedimientos diagnósticos y terapéuticos ($-0{,}22$) \\
-\bottomrule
-\end{longtable}
-}
-
-Estas componentes, denotadas \texttt{dim\_01} a \texttt{dim\_08}, reemplazan
-las 63 columnas originales de casuística, condensando el perfil
-clínico-quirúrgico de cada hospital en un espacio compacto interpretable. Las
-cargas completas de las 8 componentes sobre las 63 variables originales se
-reportan en el archivo \texttt{reports/tables/reduccion\_dimensional.csv} del
-repositorio del proyecto.
+Las componentes se interpretan examinando la magnitud y el signo de sus cargas
+sobre las variables originales. La Tabla~\ref{tab:cargas-pca} del Anexo
+presenta las tres cargas de mayor magnitud por componente. Las ocho componentes,
+denotadas \texttt{dim\_01} a \texttt{dim\_08}, sustituyen las 63 columnas
+originales de casuística en la matriz institucional. Las cargas completas se
+documentan entre los artefactos de reproducibilidad
+(Sección~\ref{anexo:repositorio}).
 
 \paragraph{Matriz final de variables}
 \label{sec:matriz-final}
@@ -1118,7 +1027,7 @@ niveles de análisis.
 \label{sec:algoritmo}
 
 
-Se aplica clustering aglomerativo jerárquico con el método de Ward sobre
+Se aplica agrupamiento aglomerativo jerárquico con el método de Ward~\citep{Ward1963} sobre
 la matriz preprocesada, utilizando la distancia euclidiana como métrica
 de disimilitud entre observaciones.
 La elección sobre alternativas particionales como
@@ -1131,7 +1040,7 @@ partición particular, haciendo visible cómo se fusionan los hospitales y a qu�
 costo de cohesión.
 
 El criterio de enlace de Ward minimiza, en cada fusión, el incremento de la suma
-de cuadrados intra-grupo. Para dos clústeres $A$ y $B$, el criterio es:
+de cuadrados intra-grupo. Para dos grupos $A$ y $B$, el criterio es:
 
 \begin{equation}
   \Delta(A, B) = \frac{|A|\,|B|}{|A| + |B|}
@@ -1139,7 +1048,7 @@ de cuadrados intra-grupo. Para dos clústeres $A$ y $B$, el criterio es:
   \label{eq:ward}
 \end{equation}
 
-donde $|A|$ y $|B|$ son los tamaños de los clústeres y $\mathbf{c}_A$,
+donde $|A|$ y $|B|$ son los tamaños de los grupos y $\mathbf{c}_A$,
 $\mathbf{c}_B$ sus centroides. Este criterio produce grupos compactos y
 relativamente equilibrados, propiedad deseable cuando el objetivo es maximizar
 la homogeneidad funcional dentro de cada perfil.
@@ -1148,63 +1057,47 @@ la homogeneidad funcional dentro de cada perfil.
 \subsection{Motivación del enfoque en dos niveles}
 \label{sec:motivacion-jerarquico}
 
-La organización del procedimiento en dos niveles surge de la evidencia acumulada durante la exploración
-algorítmica. Para establecer cuántos grupos existen en la red, se ejecutaron
-ocho técnicas que determinan $k$ automáticamente sin que el analista lo fije:
-HDBSCAN, Mean Shift, Affinity Propagation, clustering aglomerativo con criterio
-\textit{largest gap}, estadístico Gap, MST-kNN~\citep{Villalobos2016},
-KNN-graph con Leiden y GMM con criterio BIC. Las ocho convergen en la misma
-lectura: la red presenta un núcleo numeroso de hospitales con perfiles similares
-entre sí más un conjunto reducido de establecimientos que se distancian
-marcadamente del resto.
-
-Ante esta estructura, un agrupamiento global único resulta insatisfactorio en
-ambos extremos del rango. Con $k$ bajo, el corte más fuerte se produce en
-$k = 2$ (Silhouette $= 0{,}605$), que aísla un grupo pequeño del resto pero
-deja al 95\,\% de la red como un bloque indiferenciado, sin valor para el
-perfilamiento. Con $k$ alto, al explorar $k \in \{5, \ldots, 20\}$ con
-K-means++, clustering aglomerativo Ward y GMM, el coeficiente de Silhouette
-decrece de forma consistente en las tres técnicas a medida que $k$ crece, lo
-que indica que el sistema no soporta una segmentación más granular sobre los
-65 hospitales en conjunto.
-
-Para resolver esta dualidad, el procedimiento se organiza en dos niveles
-independientes:
+El procedimiento distingue la caracterización global de la red de la
+exploración interna de su grupo mayoritario. Esta organización permite examinar
+dos escalas de descripción sin atribuir el mismo alcance a sus resultados:
 
 \begin{itemize}
-  \item \textbf{Nivel 1 — partición global}: opera sobre los 65 hospitales y
-    separa los grupos funcionales diferenciados del núcleo general.
-  \item \textbf{Nivel 2 — subdivisión del núcleo generalista}: opera exclusivamente
-    sobre los hospitales asignados al grupo principal del Nivel~1 y explora
-    la estructura interna de ese conjunto, que el Nivel~1 trata como un bloque
-    homogéneo.
+  \item \textbf{Nivel 1 — partición global}: aplica Ward sobre los 65 hospitales
+    para identificar y caracterizar perfiles funcionales.
+  \item \textbf{Nivel 2 — exploración del núcleo generalista}: aplica Ward sobre
+    el grupo mayoritario del Nivel~1 para describir posibles matices internos.
+    Su estabilidad se evalúa separadamente y su interpretación es exploratoria.
 \end{itemize}
 
-Los grupos concretos obtenidos, su tamaño y sus perfiles característicos se
-presentan en el Capítulo~\ref{cap:resultados}.
+La evidencia de las alternativas algorítmicas se presenta en la
+Sección~\ref{sec:sensibilidad-analisis}. La composición y el alcance de cada
+nivel se discuten en las Secciones~\ref{sec:nivel1} y~\ref{sec:nivel2}.
 
 \subsection{Selección del número de grupos}
 \label{sec:seleccion-k}
 
-El número de grupos se examina reportando conjuntamente tres métricas internas
-para $k \in \{2, 3, \ldots, 8\}$: el coeficiente de Silhouette, el índice de
-Calinski-Harabasz y el índice de Davies-Bouldin, definidos y justificados en la
-Sección~\ref{sec:validacion}. Estas métricas no se emplean como una regla de
-decisión que determine automáticamente un valor de $k$, porque los valores más
-bajos de $k$ tienden a optimizar simultáneamente las tres métricas al concentrar
-la mayor parte de la red en un único bloque y aislar solo a los establecimientos
-más extremos, produciendo particiones con escasa utilidad para el perfilamiento
-buscado. En sentido contrario, valores más altos de $k$ subdividen mecánicamente
-grupos que en realidad son homogéneos, generando perfiles que se distinguen por
-diferencias marginales en lugar de reflejar patrones funcionales genuinamente
-distintos. Por este motivo, el valor de $k$ finalmente adoptado no corresponde
-al óptimo matemático de ninguna métrica individual ni a un punto de convergencia
-de las tres, sino a un compromiso interpretativo: se selecciona la partición de
-menor $k$ que separa perfiles funcionalmente distinguibles según el conocimiento
-de dominio, aun cuando particiones con $k$ menor obtengan mejores valores en las
-tres métricas internas. Esta decisión se declara explícitamente como tal en el
-Capítulo~\ref{cap:resultados}, evitando calificar al $k$ elegido como
-``número óptimo de grupos''.
+El número de grupos se examina para $k \in \{2, 3, \ldots, 10\}$ con tres
+métricas internas: el coeficiente de Silhouette, el índice de Calinski-Harabasz
+y el índice de Davies-Bouldin, definidos en la Sección~\ref{sec:validacion}.
+Estas métricas describen el costo de cada alternativa en términos de cohesión y
+separación, pero no fijan $k$ por sí solas. La comparación numérica y la interpretación de las alternativas se presentan
+en la Sección~\ref{sec:nivel1}.
+
+Por ello, la elección de $k$ sigue un criterio descriptivo explícito, aplicado
+sobre el dendrograma de Ward: se avanza de un corte al siguiente mientras cada
+nueva división separe grupos que difieran en variables clínico-operativas
+interpretables, examinadas en su escala original, y se detiene antes de la
+primera división que subdivida el núcleo generalista. La subdivisión de ese núcleo se reserva para el análisis
+exploratorio de Nivel~2 (Sección~\ref{sec:nivel2-metodo}). Las tres métricas se
+reportan para todas las alternativas, de modo que el costo de la elección quede
+visible, y el $k$ adoptado no se califica como ``número óptimo de grupos''.
+
+La estabilidad bajo submuestreo no interviene en esta elección: se evalúa
+después, sobre la solución adoptada (Sección~\ref{sec:bootstrap}). Como
+evaluación posterior, se calcula además la estabilidad de las alternativas
+$k \in \{2, \ldots, 5\}$ con el mismo esquema de submuestreo, lo que permite
+juzgar la solución elegida frente a las vecinas sin convertir la estabilidad
+en un criterio de selección.
 
 Para interpretar el coeficiente de Silhouette se toman como referencia los
 umbrales propuestos por \citet{Rousseeuw1987}: valores superiores a
@@ -1231,12 +1124,12 @@ Nivel~1.
 
 Una vez obtenida la partición, cada grupo se caracteriza mediante un
 procedimiento \textit{post-hoc} calculando las medianas de las variables
-originales (en escala interpretable) por cluster y se identifican los atributos
+originales (en escala interpretable) por grupo y se identifican los atributos
 en los que cada grupo se distingue del resto. A partir de este perfil de
 medianas se asigna a cada grupo una etiqueta funcional descriptiva.
 
 El aspecto metodológicamente relevante es que esta etiquetación se realiza
-después del clustering y no se entrega ninguna etiqueta al
+después del agrupamiento y no se entrega ninguna etiqueta al
 algoritmo. El agrupamiento opera exclusivamente sobre las variables de actividad
 clínica. Este
 orden garantiza que los perfiles describan patrones emergentes de los datos y no
@@ -1250,26 +1143,18 @@ Capítulo~\ref{cap:resultados}.
 El grupo mayoritario identificado en el Nivel 1 concentra la mayor parte de los
 65 hospitales del sistema y presenta heterogeneidad interna que el Nivel 1 no
 discrimina al tratarlo como un bloque homogéneo. Para explorar esta estructura,
-se aplica nuevamente clustering aglomerativo Ward sobre el subconjunto de
+se aplica nuevamente agrupamiento aglomerativo Ward sobre el subconjunto de
 hospitales del grupo principal. El número de subgrupos se selecciona con el
 mismo criterio multimétrico de la Sección~\ref{sec:seleccion-k}.
 
-Dado que el análisis opera sobre un subconjunto de $n = 54$ hospitales, el
-tamaño muestral efectivo del Nivel 2 es menor que el del Nivel 1, y los
-resultados deben interpretarse como exploratorios: sirven para generar
-hipótesis sobre matices funcionales dentro del grupo principal, como
-gradientes de complejidad o especialización parcial, y no para establecer
-fronteras funcionales con el mismo nivel de certeza que el Nivel 1. Esta
-cautela es particularmente necesaria cuando alguno de los subgrupos resultantes
-queda compuesto por una o dos observaciones, caso en el que las pruebas de
-significancia basadas en aproximaciones asintóticas, como Kruskal-Wallis,
-pierden validez y sus resultados deben leerse como puramente descriptivos y no
-como evidencia inferencial. La significancia estadística de cada subgrupo se
-evalúa, no obstante, con las mismas pruebas del Nivel 1
-(Sección~\ref{sec:validacion-grupos}), con el fin de distinguir qué
-subdivisiones cuentan con sustento estadístico razonable de cuáles son
-artefactos de la granularidad, reportando siempre el tamaño de cada subgrupo
-junto con el resultado de la prueba.
+Los subgrupos se caracterizan mediante tamaños, medianas y dispersión de las
+variables originales, y su estabilidad se evalúa bajo submuestreo. Este análisis
+sirve para explorar matices funcionales dentro del núcleo generalista, sin
+establecer una tipología confirmada. No se utiliza Kruskal--Wallis para validar
+los subgrupos: los tamaños pequeños comprometen su aproximación asintótica y
+las variables descriptivas se reutilizan después de formar los grupos. Los
+resultados se presentan en la Sección~\ref{sec:nivel2} y las asignaciones
+suplementarias en la Sección~\ref{anexo:nivel2-exploratorio}.
 
 % ============================================================================
 \section{Evaluación}
@@ -1277,9 +1162,10 @@ junto con el resultado de la prueba.
 % ============================================================================
 
 Esta sección corresponde a la etapa de evaluación de CRISP-DM y abarca la
-validación estadística de los grupos, la selección de variables relevantes,
-el contraste con la clasificación administrativa del MINSAL y la detección de
-hospitales atípicos.
+caracterización descriptiva de los grupos, la estabilidad bajo submuestreo,
+la selección de variables relevantes, el contraste con el MINSAL y la detección
+de hospitales atípicos. Se complementa con controles mediante matrices nulas
+y análisis de sensibilidad interna, con los alcances definidos en cada apartado.
 
 
 \subsection{Caracterización estadística post-hoc de los grupos}
@@ -1287,15 +1173,16 @@ hospitales atípicos.
 
 Una vez obtenida la partición, los grupos se caracterizan mediante contrastes
 estadísticos aplicados a variables expresadas en su escala original e
-interpretable. Estos análisis se realizan entre los cuatro grupos del Nivel~1
-y, de forma separada, entre los subgrupos obtenidos en el Nivel~2.
+interpretable. Los contrastes se restringen a los cuatro grupos del Nivel~1 y se utilizan
+con fines descriptivos. El Nivel~2 se describe sin pruebas de hipótesis entre
+subgrupos (Sección~\ref{sec:nivel2-metodo}).
 
 Para la caracterización se contrastan 28 variables numéricas: las 27 variables
 directas utilizadas en la matriz de agrupamiento y \texttt{peso\_medio\_cma},
 indicador que se conserva con fines descriptivos, pero que no participa en la
-formación de los clústeres por su ausencia estructural en establecimientos sin
+formación de los grupos por su ausencia estructural en establecimientos sin
 actividad CMA. Las ocho componentes principales de casuística utilizadas en el
-clustering no se someten a este contraste, pues no poseen una interpretación
+agrupamiento no se someten a este contraste, pues no poseen una interpretación
 clínico-operativa directa. Adicionalmente, se examina la asociación entre la
 pertenencia a un grupo y el Servicio de Salud de cada establecimiento.
 
@@ -1303,7 +1190,7 @@ La elección de la prueba depende de la naturaleza de la variable:
 
 \begin{itemize}
   \item \textbf{Variables numéricas}: se utiliza la prueba de
-    Kruskal--Wallis, que contrasta si las distribuciones de una variable difieren
+    Kruskal--Wallis~\citep{KruskalWallis1952}, que contrasta si las distribuciones de una variable difieren
     entre los grupos sin requerir normalidad. Cuando las formas de las
     distribuciones son comparables, sus resultados pueden interpretarse
     principalmente como diferencias de localización entre grupos.
@@ -1314,15 +1201,15 @@ La elección de la prueba depende de la naturaleza de la variable:
   resultado debe interpretarse de forma descriptiva.
 \end{itemize}
 
-El nivel de significancia se fija en $\alpha=0{,}05$. Dado que se realizan 28
-contrastes numéricos en cada nivel de análisis, los $p$-valores de
-Kruskal--Wallis se ajustan mediante el procedimiento de
-Benjamini--Hochberg~\citep{Benjamini1995}, con el fin de controlar la tasa de
-falsos descubrimientos dentro de cada familia de pruebas. La corrección no se
-aplica al contraste de Servicio de Salud, pues corresponde a una única prueba
-categórica por nivel.
-
-La significancia estadística se complementa con tamaños de efecto. Para las
+Se utiliza $p_{\mathrm{BH}}<0{,}05$ como criterio descriptivo para ordenar
+los contrastes, sin atribuirle alcance confirmatorio. Los 28 valores $p$ del
+Nivel~1 se ajustan mediante Benjamini--Hochberg~\citep{Benjamini1995}. Este
+ajuste aborda la multiplicidad, pero no la reutilización de los datos ni la
+aproximación asintótica poco confiable en los grupos de tres hospitales.
+El contraste de Servicio de Salud se reporta por separado; sus recuentos
+esperados pequeños también limitan la aproximación del valor $p$.
+Kruskal--Wallis es una prueba global y no permite concluir qué pares de grupos
+difieren. Los estadísticos se complementan con tamaños de efecto. Para las
 variables numéricas se emplea el épsilon cuadrado
 ($\varepsilon^2$), calculado a partir del estadístico de Kruskal--Wallis:
 
@@ -1341,27 +1228,16 @@ Para la variable categórica se reporta la V de Cramér corregida por sesgo. Est
 corrección se utiliza porque las tablas que relacionan los grupos con los
 Servicios de Salud contienen numerosas categorías respecto del tamaño muestral,
 situación en la cual la V de Cramér convencional puede sobreestimar la magnitud
-de la asociación. Los resultados categóricos se presentan, por tanto, como
-evidencia descriptiva complementaria y no como un criterio para validar la
-partición.
+de la asociación.
 
-Es necesario precisar el alcance de estos contrastes. De las 28 variables
-numéricas examinadas, 27 participaron directamente en la construcción de la
-matriz utilizada por Ward. Por ello, encontrar diferencias entre los grupos en
-esas mismas variables no constituye una validación estadística independiente de
-la partición: el algoritmo formó los grupos precisamente a partir de patrones de
-similitud y diferencia en ese espacio de características. La corrección de
-Benjamini--Hochberg controla los falsos descubrimientos asociados a las
-comparaciones múltiples, pero no elimina la reutilización de los datos para
-formar y describir los grupos.
-
-En consecuencia, las pruebas por variable se reportan como una
-caracterización descriptiva \textit{post-hoc}. Su finalidad es
-identificar qué atributos presentan mayor contraste entre los perfiles ya
-formados, ordenar su importancia relativa mediante tamaños de efecto y apoyar
-la interpretación clínico-operativa de cada grupo. No se interpretan como
-evidencia de que los clústeres constituyan la única estructura posible ni como
-una validación externa de su existencia.
+De las 28 variables examinadas, 27 participaron en la construcción de la
+matriz utilizada por Ward. Por ello, las diferencias entre los grupos describen
+la partición, pero no la validan de forma independiente
+(Sección~\ref{sec:conclusiones-alcances}), y la corrección de
+Benjamini--Hochberg no elimina esa reutilización de los datos. Las pruebas por
+variable se reportan como una caracterización \textit{post-hoc}: identifican
+qué atributos distinguen más a los perfiles ya formados y ordenan su
+importancia mediante tamaños de efecto.
 
 La evaluación de la estabilidad y del alcance de la partición se aborda mediante
 evidencia complementaria: análisis de sensibilidad frente a algoritmos de
@@ -1383,7 +1259,7 @@ forma independiente cada una de las 35 columnas entre los 65 hospitales
 covarianza real entre variables y entre hospitales, preservando exactamente
 la distribución marginal (escala y forma) de cada variable individual. Sobre
 cada matriz nula se repite el flujo íntegro: preprocesamiento (log1p y
-escalado robusto), clustering aglomerativo Ward con $K=4$, y Kruskal-Wallis
+escalado robusto), agrupamiento aglomerativo Ward con $K=4$, y Kruskal-Wallis
 con corrección BH sobre las mismas 28 variables interpretables. El
 procedimiento se repite 500 veces, registrando en cada repetición cuántas de
 las 28 variables resultan significativas ($p_{\text{BH}} \leq 0{,}05$).
@@ -1398,7 +1274,7 @@ pero no conserva las correlaciones presentes en la matriz institucional.
 Como control más exigente, se simulan además 500 matrices normales
 multivariadas de 65 hospitales con la media y matriz de covarianza estimadas
 sobre las 36 variables numéricas transformadas y escaladas. En cada réplica se
-aplica Ward sobre las 35 variables de la matriz de clustering y
+aplica Ward sobre las 35 variables de la matriz de agrupamiento y
 Kruskal--Wallis con corrección BH sobre las 28 variables interpretables. Esta
 nula conserva en esperanza la covarianza lineal observada, pero no preserva las
 observaciones originales, las etiquetas hospitalarias ni una estructura de
@@ -1414,13 +1290,19 @@ nulas se reportan en el Capítulo~\ref{cap:resultados}.
 La robustez de la partición se evalúa mediante submuestreo repetido. En cada
 una de las 100 iteraciones se selecciona aleatoriamente, sin reposición, el
 80\,\% de los hospitales ($n_{\text{sub}} = 52$ de 65) y sobre ese subconjunto
-se re-ejecuta el clustering aglomerativo Ward con $K=4$. El uso de submuestreo
+se re-ejecuta el agrupamiento aglomerativo Ward con $K=4$. En cada réplica se
+re-ajustan la transformación logarítmica y el escalado robusto sobre los 52
+hospitales seleccionados; en cambio, las componentes PCA de casuística se
+conservan tal como fueron estimadas con los 65 hospitales, y $K$ se mantiene
+fijo en 4. Por tanto, el procedimiento mide la sensibilidad de la partición
+a la composición de la muestra, no la incertidumbre de la reducción
+dimensional ni de la elección de $K$. El uso de submuestreo
 sin reposición, en lugar del \textit{bootstrap} clásico con reposición, evita
 que un mismo hospital aparezca múltiples veces en una réplica, lo que
 distorsionaría las distancias euclidianas entre observaciones y produciría
 estimaciones artificialmente optimistas de la cohesión. Con $n = 65$, mantener
-el 80\,\% garantiza subconjuntos de tamaño suficiente para que el clustering sea
-estable, mientras que el 20\,\% restante actúa como perturbación que revela si
+el 80\,\% conserva la mayor parte de los hospitales, mientras que el
+20\,\% restante actúa como perturbación para examinar si
 la estructura depende de hospitales individuales influyentes.
 
 Recalcular únicamente el coeficiente de Silhouette en cada submuestra, como se
@@ -1429,32 +1311,32 @@ estabilidad de la \emph{pertenencia} de cada hospital a su grupo: dos
 submuestras podrían producir un Silhouette similar con asignaciones de
 hospitales completamente distintas entre sí, sin que la sola cohesión interna
 lo revele. Por ello, además del Silhouette de cada submuestra y su intervalo
-de confianza empírico (percentiles 2{,}5 y 97{,}5), el procedimiento evalúa
+percentilar empírico (percentiles 2{,}5 y 97{,}5), el procedimiento evalúa
 explícitamente la estabilidad de la partición mediante cuatro métricas
 adicionales:
 
 \begin{itemize}
-  \item \textbf{Concordancia global}: el Índice de Rand Ajustado (ARI) y la
-    Información Mutua Normalizada (NMI) entre la partición de cada submuestra
+  \item \textbf{Concordancia global}: el Índice de Rand Ajustado (ARI)~\citep{HubertArabie1985} y la
+    Información Mutua Normalizada (NMI)~\citep{Vinh2010} entre la partición de cada submuestra
     y la partición original de referencia, restringidos a los hospitales en
     común, cuantifican si la estructura de cuatro grupos se reproduce como un
     todo y no solo su cohesión interna.
   \item \textbf{Matriz de coasignación}: para cada par de hospitales que son
     muestreados juntos en una misma iteración, se registra si quedan en el
-    mismo clúster. La proporción de iteraciones en que ambos coinciden,
+    mismo grupo. La proporción de iteraciones en que ambos coinciden,
     acumulada sobre las 100 réplicas, produce una matriz de $65 \times 65$
     que resume qué pares de hospitales tienden a agruparse de forma
     consistente.
   \item \textbf{Estabilidad individual}: a partir de la matriz de
     coasignación, se define la estabilidad de un hospital como su
     coasignación promedio con el resto de los integrantes de su propio
-    clúster original, es decir, la proporción de sus ``vecinos'' de grupo que
+    grupo original, es decir, la proporción de sus ``vecinos'' de grupo que
     conserva a través de las submuestras.
   \item \textbf{Jaccard e estabilidad por grupo}: para cada uno de los cuatro
-    clústeres originales, se calcula en cada submuestra el índice de Jaccard
-    entre sus miembros presentes en esa submuestra y el clúster de la
+    grupos originales, se calcula en cada submuestra el índice de Jaccard
+    entre sus miembros presentes en esa submuestra y el grupo de la
     partición submuestreada con mayor solapamiento, y se promedia sobre las
-    submuestras en que el clúster tiene representantes. Esto permite
+    submuestras en que el grupo tiene representantes. Esto permite
     identificar si alguno de los cuatro grupos es sistemáticamente menos
     estable que los demás, en lugar de reportar una única cifra agregada para
     toda la partición.
@@ -1478,15 +1360,12 @@ se aplican después de obtenida la partición para no sesgar el agrupamiento.
 \paragraph{Discriminación mediante Kruskal-Wallis}
 \label{sec:kruskal-seleccion}
 
-La prueba de Kruskal-Wallis evalúa si las distribuciones de cada variable difieren
-significativamente entre los grupos obtenidos, sin asumir normalidad. Una variable
-con $p \leq 0{,}05$ discrimina entre los perfiles y es relevante para
-caracterizarlos, mientras que una con $p > 0{,}05$ es homogénea entre grupos y no aporta a la
-diferenciación. Las variables discriminantes se ordenan por su $\varepsilon^2$
-(Ecuación~\ref{eq:epsilon2}), que jerarquiza los atributos según la magnitud
-real de la diferencia entre grupos, con corrección de Benjamini-Hochberg sobre
-los $p$-valores, y permite construir la narrativa funcional de cada perfil.
-
+Los estadísticos de Kruskal--Wallis y los valores $p$ ajustados mediante
+Benjamini--Hochberg se utilizan para describir los contrastes entre los perfiles
+del Nivel~1, con las limitaciones de tamaños pequeños y reutilización de datos
+señaladas en la Sección~\ref{sec:validacion-grupos}. Las variables se ordenan
+por su $\varepsilon^2$ (Ecuación~\ref{eq:epsilon2}) y se interpretan junto con
+medianas y dispersión. Un valor $p$ alto no demuestra homogeneidad entre grupos.
 
 \paragraph{Regresión logística con penalización LASSO}
 \label{sec:lasso}
@@ -1495,7 +1374,7 @@ La penalización $L_1$ se aplica sobre un modelo de regresión logística usando
 como variable objetivo la clasificación administrativa del MINSAL. El propósito no es predecir esa etiqueta sino
 identificar qué variables de actividad clínica permiten reconstruirla y, por
 contraste, cuáles aportan información que la etiqueta administrativa no captura.
-La penalización $L_1$ induce la dispersión de coeficientes, forzando a cero los coeficientes
+La penalización $L_1$ induce una solución con pocos coeficientes no nulos, forzando a cero los coeficientes
 de los predictores poco informativos, como se describió en la
 Sección~\ref{sec:reduccion}.
 
@@ -1520,7 +1399,7 @@ de la penalización sin descartar variables informativas ni perder el efecto de
 selección.
 
 La combinación de ambas técnicas permite distinguir variables que discriminan
-la partición empírica (Kruskal-Wallis significativo) de las que reproducen la
+la partición empírica (contrastes descriptivos de Kruskal--Wallis) de las que reproducen la
 etiqueta administrativa (alta frecuencia LASSO), y de aquellas que aparecen en
 ambas fuentes. Los resultados se presentan en el Capítulo~\ref{cap:resultados}.
 
@@ -1530,32 +1409,31 @@ ambas fuentes. Los resultados se presentan en el Capítulo~\ref{cap:resultados}.
 Para cuantificar la relación entre la segmentación empírica y la clasificación
 administrativa vigente, se construye la tabla de contingencia entre ambas
 particiones y se calculan dos índices de concordancia: el Índice de Rand
-Ajustado (ARI) y la Información Mutua Normalizada (NMI). Ambos
-corrigen por el acuerdo esperado al azar y toman valor 0 cuando la concordancia
-es equivalente al azar y 1 cuando las particiones son idénticas.
+Ajustado (ARI) y la Información Mutua Normalizada (NMI). Ambos toman valor 1
+cuando las particiones son idénticas, pero solo el ARI corrige por el acuerdo
+esperado al azar: su valor esperado es 0 bajo asignaciones aleatorias y puede
+ser negativo. La NMI no incorpora esa corrección; vale 0 cuando las particiones
+son independientes, pero su valor bajo asignaciones aleatorias tiende a ser
+positivo, sobre todo con grupos pequeños, por lo que se interpreta junto con el
+ARI y no de forma aislada.
 
-El propósito del contraste no es validar el clustering mediante la etiqueta
+El propósito del contraste no es validar el agrupamiento mediante la etiqueta
 MINSAL ni demostrar que uno supera al otro, sino cuantificar en qué medida ambas
-perspectivas coinciden o divergen. La clasificación MINSAL se basa en
-infraestructura física y dotación de camas, mientras que la segmentación empírica se basa en
-casuística clínica registrada. Son dimensiones distintas del mismo objeto, por lo
-que una concordancia baja es esperable y no constituye evidencia en contra de
+perspectivas coinciden o divergen. Como ambas se construyen con criterios
+distintos, una concordancia baja es esperable y no constituye evidencia en contra de
 ninguna de las dos. Lo que un ARI bajo sí permite afirmar es que ambas
 clasificaciones no son equivalentes: existen hospitales que la etiqueta oficial
 trata como iguales pero que la casuística distingue, y viceversa. Lo que ARI y
 NMI \textbf{no} permiten afirmar, sin embargo, es que la segmentación empírica
 sea más homogénea, más precisa o mejor que MINSAL: ambos índices son medidas de
-concordancia entre particiones, no de homogeneidad interna relativa. Para
-evaluar directamente la hipótesis de trabajo, que sí formula una comparación
-de homogeneidad, se requiere una comparación distinta a la sola concordancia.
+concordancia entre particiones, no de homogeneidad interna relativa.
 
-\paragraph{Comparación directa de homogeneidad interna}
+\paragraph{Comparación descriptiva de homogeneidad interna}
 \label{sec:comparacion-homogeneidad}
 
-Para contrastar la hipótesis de que la segmentación funcional presenta
-``mayor homogeneidad interna... que la clasificación administrativa vigente''
-(Sección~\ref{sec:hipotesis}) se compara, sobre la misma matriz preprocesada
-$X$ usada para el clustering y las mismas 27 variables directas, la dispersión
+Para describir cuán dispersos quedan los hospitales dentro de cada
+clasificación se compara, sobre la misma matriz preprocesada
+$X$ usada para el agrupamiento y las mismas 27 variables directas, la dispersión
 intragrupo de la partición Ward y la de la clasificación MINSAL, mediante tres
 medidas complementarias:
 
@@ -1563,22 +1441,19 @@ medidas complementarias:
   \item \textbf{Dispersión intragrupo normalizada} (\textit{WSS/TSS}): la suma
     de cuadrados intragrupo dividida por la suma de cuadrados total de $X$.
     Un valor menor indica mayor homogeneidad interna respecto de la variación
-    total de la red. A diferencia del coeficiente de Silhouette, que
-    considera también la separación entre grupos, esta medida aísla
-    exclusivamente la cohesión interna, que es la dimensión que la hipótesis
-    contrasta.
+    total de la red. Su valor esperado bajo una
+    asignación aleatoria con los mismos tamaños de grupo es $(n-K)/(n-1)$,
+    referencia que emplea la hipótesis de trabajo para la evaluación en
+    bloques de variables no utilizados.
   \item \textbf{MAD e IQR agregados por variable}: para cada una de las 27
     variables directas, se calcula la mediana de la desviación absoluta
     respecto a la mediana (MAD) y el rango intercuartílico (IQR) dentro de
     cada grupo, ponderados por su tamaño y normalizados por el MAD/IQR global
-    de la variable en toda la red. Estas medidas, a diferencia de la
-    desviación estándar, son robustas ante los grupos de tamaño reducido que
-    integran ambas particiones.
+    de la variable en toda la red, lo que las hace robustas ante grupos
+    pequeños.
   \item \textbf{Silhouette sobre etiquetas comparables}: el coeficiente de
     Silhouette de la clasificación MINSAL se calcula sobre el mismo espacio
-    $X$ y la misma métrica euclidiana empleados para Ward, lo que permite una
-    comparación directa entre ambas particiones y no solo entre una partición
-    y su propia referencia interna.
+    $X$ y con la misma métrica euclidiana empleados para Ward.
 \end{itemize}
 
 Dado que MINSAL define únicamente dos categorías en el universo de 65
@@ -1606,16 +1481,8 @@ agrupación aleatoria de igual tamaño de grupos, y no solo comparar los
 valores puntuales entre ambas. Los resultados de esta comparación se
 presentan en la Sección~\ref{sec:res-minsal} del Capítulo~\ref{cap:resultados}.
 
-Lo que respalda la utilidad descriptiva de la solución empírica no es una
-comparación aislada con MINSAL, sino el conjunto de evidencia presentado en
-este capítulo: la cohesión interna medida por Silhouette, Calinski-Harabasz y
-Davies-Bouldin (Sección~\ref{sec:nivel1}), la estabilidad frente a
-submuestreo (Sección~\ref{sec:bootstrap}) y la caracterización posterior de
-las diferencias entre grupos (Sección~\ref{sec:validacion-grupos}), con las
-salvedades de circularidad ya señaladas. El contraste interno con MINSAL aporta
-información descriptiva sobre la compactación de las particiones en el espacio
-completo, pero no constituye una prueba confirmatoria porque Ward se ajustó en
-ese mismo espacio.
+El contraste interno con MINSAL es descriptivo, porque Ward se ajustó en ese
+mismo espacio (Sección~\ref{sec:conclusiones-alcances}).
 
 \paragraph{Validación cruzada por bloques de variables}
 \label{sec:comparacion-homogeneidad-cruzada}
@@ -1630,7 +1497,7 @@ evalúan sobre las variables directas. Cada bloque de evaluación se transforma
 con el mismo preprocesamiento del pipeline, ajustado dentro del bloque, pero no
 interviene en la construcción de las etiquetas Ward.
 
-Se reporta WSS/TSS y Silhouette en el bloque retenido. Además, la diferencia
+Se reporta WSS/TSS y Silhouette en el bloque no utilizado para agrupar (bloque de evaluación). Además, la diferencia
 $\mathrm{WSS/TSS}_{\mathrm{MINSAL}}-\mathrm{WSS/TSS}_{\mathrm{Ward}}$ se
 acompaña de un intervalo percentilar bootstrap del 95\,\% obtenido con 5.000
 remuestreos de hospitales. El análisis se ejecuta con Ward $K=4$, que conserva
@@ -1653,6 +1520,17 @@ matriz de covarianza, operación mal condicionada cuando el número de variables
 una sensibilidad previa mediante Isolation Forest con dos criterios posteriores
 que requieren una partición ya construida.
 
+Los tres criterios se eligieron porque cada uno responde una pregunta distinta y
+ninguno exige estimar parámetros que la muestra no permite sostener. Isolation
+Forest pregunta si un hospital es raro frente a toda la red; no supone una
+distribución ni requiere definir una vecindad, y su único parámetro, la
+contaminación, se somete a sensibilidad. La distancia al centroide pregunta si
+un hospital está lejos del perfil al que fue asignado y usa la misma geometría
+euclidiana con la que Ward construye los grupos. El Silhouette individual
+pregunta si la asignación es ambigua, es decir, si el hospital está más cerca
+de otro grupo que del propio. Combinados, distinguen un hospital raro en la red
+de uno mal ubicado en su grupo, algo que ninguno de ellos permite por separado.
+
 Antes de ajustar Ward, Isolation Forest se entrena una vez sobre los 65
 hospitales y las 35 variables preprocesadas. Con contaminación $10\,\%$, sus
 marcas se excluyen temporalmente y Ward $K=4$ se re-estima sobre los hospitales
@@ -1664,7 +1542,7 @@ los casos degrada o transforma materialmente la estructura, estos se conservan
 en la partición reportada y se interpretan como perfiles poco frecuentes o
 influyentes, no como errores automáticos.
 
-Después del clustering, se aplica una estrategia que combina tres criterios
+Después del agrupamiento, se aplica una estrategia que combina tres criterios
 complementarios, cada uno sensible a una faceta distinta de la atipicidad:
 
 \begin{enumerate}
@@ -1676,20 +1554,20 @@ complementarios, cada uno sensible a una faceta distinta de la atipicidad:
     características. A diferencia de LOF, no requiere definir un radio de
     vecindad y es robusto con muestras pequeñas. El modelo se ajusta \textbf{una
     sola vez, de forma global}, sobre los 65 hospitales y las 35 variables de la
-    matriz institucional, y no se ajusta por separado dentro de cada clúster. Se
+    matriz institucional, y no se ajusta por separado dentro de cada grupo. Se
     reporta con este alcance explícito para no sugerir que la técnica detecta
     atipicidad ``dentro de'' cada grupo cuando, en realidad, compara a cada
     hospital contra la totalidad de la red.
   \item \textbf{Distancia euclidiana al centroide}: se calcula la distancia de
-    cada hospital al centroide de su propio clúster y se normaliza mediante la
+    cada hospital al centroide de su propio grupo y se normaliza mediante la
     mediana de la desviación absoluta (MAD) de esa distancia, calculada sobre el
-    conjunto completo de 65 hospitales y no dentro de cada clúster por separado.
+    conjunto completo de 65 hospitales y no dentro de cada grupo por separado.
     Se marca como atípico todo hospital cuya distancia normalizada supere un
     valor de referencia equivalente a 3 desviaciones estándar bajo normalidad
-    ($\text{MAD} \times 1{,}4826$). Esta normalización global, en lugar de una
+    ($\text{MAD} \times 1{,}4826$)~\citep{Leys2013}. Esta normalización global, en lugar de una
     desviación estándar estimada dentro de cada grupo, evita depender de una
-    dispersión intra-clúster calculada con apenas 2 o 3 observaciones, como
-    ocurre en $C2$ ($n=2$) y $C0$ ($n=3$), donde esa estimación sería
+    dispersión intra-grupo calculada con pocos hospitales, como
+    ocurre en $C2$ ($n=5$), $C0$ y $C3$ ($n=3$ cada uno), donde esa estimación sería
     estadísticamente inestable.
 \end{enumerate}
 
@@ -1711,7 +1589,7 @@ Un hospital se clasifica como atípico si lo señala al menos uno de los
 tres criterios, y como \textbf{atípico robusto} si lo señalan dos o más. Esta
 distinción es metodológicamente importante, ya que los tres criterios capturan fenómenos
 distintos (asignación ambigua, baja densidad global, distancia extrema al
-propio centroide), por lo que su intersección identifica los casos con mayor
+propio centroide), por lo que la coincidencia de dos o más de ellos identifica los casos con mayor
 consistencia entre criterios, mientras que los
 marcados por un solo criterio corresponden a hospitales en la frontera entre
 perfiles. La condición de ``atípico'' es, en todos los casos, puramente
@@ -1726,13 +1604,12 @@ Capítulo~\ref{cap:resultados}.
 
 La descripción clínica de cada grupo se apoya en una interpretación
 \textit{post-hoc} basada en las medianas de las variables más discriminantes,
-realizada exclusivamente después del clustering para no sesgar la formación de
+realizada exclusivamente después del agrupamiento para no sesgar la formación de
 los grupos. Complementariamente, se proyecta la matriz a dos dimensiones
 mediante PCA. Esta proyección tiene un propósito exclusivamente ilustrativo y
-exploratorio: facilita inspeccionar la disposición relativa de los hospitales y
-no constituye evidencia cuantitativa de la validez del clustering ni sustituye
-los índices de concordancia de partición (ARI, NMI) que se emplean para ese
-propósito en la Sección~\ref{sec:sensibilidad}. Una proyección bidimensional
+exploratorio: facilita inspeccionar la disposición relativa de los hospitales,
+sin sustituir los índices de concordancia de partición (ARI, NMI) de la
+Sección~\ref{sec:sensibilidad}. Una proyección bidimensional
 omite necesariamente información de las 35 variables originales, por ello, su
 lectura es cualitativa y queda subordinada a los análisis de sensibilidad y
 estabilidad.
@@ -1755,15 +1632,7 @@ pruebas se reportan en el Capítulo~\ref{cap:resultados}.
 Las tres últimas pruebas comparten un mismo protocolo. Se altera una sola decisión
 de diseño, se recalcula el pipeline completo y se compara la partición obtenida con la del pipeline definitivo mediante el índice de
 Rand ajustado (ARI) y la información mutua normalizada (NMI), acompañados del
-coeficiente de Silhouette como medida de cohesión interna de cada solución. La
-elección de ARI y NMI responde a que ambos índices son invariantes a la
-permutación de etiquetas: la numeración que produce el algoritmo carece de
-contenido semántico y depende del orden en que se construyen las fusiones del
-árbol, de modo que dos particiones equivalentes pueden designar el mismo grupo con
-etiquetas distintas. Por esta razón, la comparación entre particiones se realiza
-con índices invariantes y no contabilizando coincidencias de etiquetas, y la
-interpretación de cada prueba distingue explícitamente entre renumeración de
-clústeres y reasignación sustantiva de establecimientos.
+coeficiente de Silhouette como medida de cohesión interna de cada solución.
 
 Las cuatro pruebas constituyen un análisis de sensibilidad interna: las
 particiones alternativas se construyen sobre la misma fuente de datos y el mismo
@@ -1778,22 +1647,24 @@ se restringe a los 65 hospitales presentes en ambas soluciones.
 
 Para evaluar si la estructura identificada es una propiedad genuina de los datos
 y no un artefacto del algoritmo aglomerativo Ward, se contrasta el resultado con
-cinco familias adicionales de técnicas de clustering, resumidas en la
+cinco técnicas de agrupamiento adicionales y una proyección exploratoria, resumidas en la
 Tabla~\ref{tab:sensibilidad}.
 
 \begin{table}[htbp]
 \centering
-\caption{Técnicas de clustering empleadas en el análisis de sensibilidad.}
+\caption{Técnicas de agrupamiento empleadas en el análisis de sensibilidad.}
 \label{tab:sensibilidad}
 \begin{tabular}{p{4.2cm} p{3.0cm} p{4.5cm}}
 \toprule
 \textbf{Técnica} & \textbf{Parámetros explorados} & \textbf{Propósito} \\
 \midrule
-K-means++ & $k \in \{2, \ldots, 8\}$ y $\{5,\ldots,20\}$ & Contraste particional. \\
+K-means++ & $k \in \{2, \ldots, 8\}$ & Contraste particional. \\
+\addlinespace
+KNN-graph + Leiden & $k_{nn} \in \{10, 15, 20\}$, resolución $\in \{0{,}5; 1{,}0; 1{,}5; 2{,}0\}$ & Descubre comunidades en un grafo de vecindad. \\
 \addlinespace
 Mezclas gaussianas (GMM) & $k \in \{2, \ldots, 8\}$, BIC & Contraste probabilístico. \\
 \addlinespace
-HDBSCAN & \texttt{min\_cluster\_size} $\in \{3,\ldots,8\}$ & Descubre $k$ por densidad. \\
+HDBSCAN & \texttt{min\_cluster\_size} $\in \{3, 4, 5, 6, 8\}$ & Descubre $k$ por densidad. \\
 \addlinespace
 MST-kNN & $k$ de vecindad $=6$ & Algoritmo del depto.\ USACH,
 descubre $k$ y observaciones aisladas. \\
@@ -1807,10 +1678,10 @@ La inclusión del algoritmo \textbf{MST-kNN}~\citep{inostroza2008}, utilizado pr
 razones: es el algoritmo de referencia desarrollado en el Departamento de
 Ingeniería Informática de la USACH, lo que sitúa este trabajo en continuidad con
 la línea de investigación local, y no requiere especificar el número de grupos,
-descubriendo automáticamente tanto los clústeres como los hospitales de perfil
-único. Adicionalmente, se exploran
-particiones con $k \in \{5, \ldots, 20\}$ para verificar el comportamiento de las
-métricas en rangos de alta granularidad y una gran cantidad de grupos.
+descubriendo automáticamente tanto los grupos como los hospitales de perfil
+único. Adicionalmente, el comportamiento de las métricas en rangos de mayor
+granularidad se examina con Ward para $k \in \{2, \ldots, 10\}$ y con K-means++
+y GMM para $k \in \{2, \ldots, 8\}$.
 
 \subsection{Sensibilidad al criterio de elegibilidad}
 \label{sec:sensibilidad-elegibilidad}
@@ -1824,7 +1695,7 @@ perturbación que sí modifica el universo es la contraria: eliminar por complet
 el filtro de presencia temporal e incorporar los 7 hospitales excluidos
 (Tabla~\ref{tab:anexo-excluidos}) con los datos parciales de uno o dos años que
 efectivamente tienen disponibles. Se reconstruye la matriz institucional sobre
-este universo ampliado de 72 hospitales, se repite el clustering aglomerativo
+este universo ampliado de 72 hospitales, se repite el agrupamiento aglomerativo
 Ward con $K=4$ y la concordancia con la partición original se calcula
 restringiendo la comparación a los 65 hospitales presentes en ambas soluciones.
 
@@ -1839,15 +1710,24 @@ fijo el universo de 65 hospitales elegibles definido en la
 Sección~\ref{sec:elegibilidad}. La elegibilidad no se re-deriva sobre el período
 reducido, de modo que cualquier diferencia observada sea atribuible al cambio de
 período y no a un cambio en la composición del universo de análisis. Sobre esta
-matriz alternativa, construida con 4{,}158{,}029 egresos de los años 2019 y
-2022--2024 (un 71{,}6\,\% del total del período), se repiten el
-preprocesamiento de la Sección~\ref{sec:preprocesamiento} y el clustering
+matriz alternativa, construida con 4.158.029 egresos de los años 2019 y
+2022--2024 (un 72{,}2\,\% de los 5.756.850 egresos del universo analizado en el
+período completo), se repiten el
+preprocesamiento de la Sección~\ref{sec:preprocesamiento} y el agrupamiento
 aglomerativo Ward con $K=4$.
 
 Esta prueba incorpora un segundo nivel de análisis, además de la comparación
-entre particiones. Para cada variable de la matriz institucional se calcula el
-cambio relativo mediano entre hospitales al pasar del período completo al período
-reducido, junto con la correlación entre ambas versiones de la variable. El
+entre particiones. Para cada variable directa de la matriz institucional se
+calcula el cambio relativo mediano entre hospitales al pasar del período completo
+al período reducido, junto con la correlación entre ambas versiones de la
+variable. Las componentes PCA requieren un tratamiento distinto, porque al
+re-estimar el PCA sobre el período reducido su signo y su orden son arbitrarios:
+una componente puede aparecer invertida o intercambiar su posición con otra sin
+que la casuística subyacente cambie. Por ello, cada componente original se
+empareja con la componente del período reducido de mayor correlación absoluta,
+mediante una asignación uno a uno, y se alinea su signo antes de comparar. Como
+las puntuaciones PCA están centradas en cero, su cambio se expresa en
+desviaciones estándar de la componente original y no como cambio relativo. El
 propósito es distinguir si una eventual estabilidad de la partición se sostiene
 sobre indicadores igualmente estables o si, por el contrario, coexiste con
 variables individualmente sensibles al cambio de período.
@@ -1873,7 +1753,7 @@ Sobre la representación CLR se aplica PCA con el mismo número de componentes
 ($K=8$) y se reconstruye la matriz institucional completa, sustituyendo
 únicamente las componentes de casuística y dejando intactas las 27 variables
 directas. Como verificación adicional, la selección de la variante de capítulos
-(principal frente a ponderada) realizada en la Sección~\ref{sec:pca-detalle} con
+(solo diagnóstico principal frente a con diagnósticos secundarios) realizada en la Sección~\ref{sec:pca-detalle} con
 el criterio no circular de varianza explicada se repite sobre la representación
 CLR, para comprobar que esa decisión de diseño no depende de la geometría
 empleada.

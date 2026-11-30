@@ -14,18 +14,24 @@ composición demográfica y actividad quirúrgico-obstétrica.
 
 \section{Cumplimiento de los objetivos específicos}
 
-El objetivo de construir una matriz institucional comparable se cumplió mediante
-una representación de $65 \times 35$ variables, compuesta por 27 indicadores
-clínico-operativos y ocho componentes de casuística. Esta base permite comparar
-la actividad registrada entre establecimientos, pero su interpretación permanece
+El objetivo de construir una matriz institucional se cumplió mediante
+una representación de $65 \times 35$ variables, en la que cada fila es un
+hospital y cada columna un indicador agregado: 27 indicadores
+clínico-operativos y ocho componentes de casuística. Esta base permite describir
+la actividad registrada de cada establecimiento, pero su interpretación permanece
 condicionada por la cobertura y la heterogeneidad de la codificación administrativa.
 
 El objetivo de determinar una segmentación funcional se cumplió con la solución
-Ward de cuatro grupos, cuya estabilidad interna bajo submuestreo respalda la
-persistencia de la estructura global. No obstante, $K=4$ corresponde a un
-compromiso interpretativo para perfilar la red y no al óptimo formal de las
-métricas internas, las fronteras de los grupos pequeños son más sensibles a las
-perturbaciones metodológicas y temporales.
+Ward de cuatro grupos. $K=4$ corresponde a una decisión descriptiva para
+perfilar la red y no al óptimo formal de las métricas internas, que favorecen
+$K=2$.
+
+El objetivo de evaluar la estabilidad de la segmentación se cumplió mediante
+100 submuestras del 80\,\% de los hospitales y análisis de sensibilidad al
+algoritmo, al período, a la representación de la casuística y al criterio de
+elegibilidad. La estructura global se reproduce en la mayoría de las
+submuestras, pero las fronteras de los grupos pequeños, en particular la de
+$C2$, son más sensibles a las perturbaciones metodológicas y temporales.
 
 El objetivo de caracterizar los perfiles se cumplió al distinguir un perfil
 pediátrico, un núcleo generalista, un grupo de carga clínica heterogénea y un
@@ -44,23 +50,83 @@ las observaciones influyentes elimina perfiles especializados y deteriora la
 solución de agrupamiento.
 
 Finalmente, el objetivo de contrastar la segmentación con la clasificación
-MINSAL se cumplió mediante medidas de concordancia y compactación en bloques de
-variables retenidos. La baja concordancia entre ambas clasificaciones muestra
-que describen dimensiones distintas de la red. La compactación de Ward $K=4$ se
-conserva al evaluar bloques no utilizados para agrupar, pero el contraste con
-$K=2$ no permite sostener una superioridad robusta frente a MINSAL. Las
-conclusiones detalladas y sus alcances se desarrollan a continuación.
+MINSAL se cumplió mediante índices de concordancia y medidas de dispersión en
+las variables que no participaron en cada agrupamiento. La baja concordancia
+muestra que ambas clasificaciones asignan de forma distinta a los hospitales.
+La dispersión de Ward $K=4$ es menor que la de MINSAL al evaluar bloques no
+utilizados para agrupar, pero al igualar el número de grupos ($K=2$) los
+intervalos de las diferencias incluyen el cero, por lo que la comparación es
+descriptiva y no establece una superioridad entre clasificaciones.
 
-La respuesta a la pregunta de investigación es afirmativa: los datos GRD permiten
-identificar perfiles funcionales distinguibles que no coinciden de forma estrecha
-con la clasificación administrativa vigente. La solución Ward con $K=4$, aplicada
-sobre una matriz de $65 \times 35$ variables, distingue tres hospitales
-pediátricos, un núcleo generalista de 54 establecimientos, un grupo de cinco
-hospitales con carga clínica y estancia prolongada, y tres establecimientos de
-especialización clínica heterogénea. La elección de cuatro grupos se sostiene
-como un compromiso interpretativo: la solución $K=2$ maximiza las métricas
-internas, pero reduce la red a un bloque de 62 hospitales y tres casos
-singulares, lo que no permite el perfilamiento funcional propuesto.
+\section{Respuesta a la pregunta de investigación y contraste de la hipótesis}
+
+Los dos criterios de la hipótesis (Sección~\ref{sec:hipotesis}) no se
+contradicen con los resultados. En el primero, los cuatro grupos obtienen un
+Jaccard medio de al menos 0,60 bajo submuestreo: $C0$, $C1$ y $C3$ superan
+0,75 y $C2$ queda aproximadamente en ese umbral ($0{,}750$, redondeado),
+lo que lo sitúa como el
+grupo de composición menos segura. En el segundo, las razones WSS/TSS en los
+bloques no utilizados para agrupar ($0{,}651$ y $0{,}469$) son inferiores al
+valor esperado por azar ($0{,}953$). Como la hipótesis se formuló después del
+análisis exploratorio, este contraste es descriptivo y no confirmatorio
+(Sección~\ref{sec:conclusiones-alcances}).
+
+Respecto de la pregunta de investigación, los resultados permiten identificar
+agrupamientos empíricos que pueden interpretarse como perfiles funcionales
+exploratorios, sujetos a las limitaciones de la muestra y de la fuente de datos.
+La solución Ward con $K=4$, aplicada sobre una matriz de $65 \times 35$
+variables, distingue tres hospitales pediátricos, un núcleo generalista de 54
+establecimientos, un grupo de cinco hospitales de carga clínica
+heterogénea, y tres establecimientos de especialización clínica heterogénea.
+Estos agrupamientos se reproducen en la réplica típica del submuestreo (ARI
+mediano de $0{,}917$), aunque el grupo de carga clínica es el menos estable.
+La elección de cuatro grupos es una decisión descriptiva: la solución $K=2$
+obtiene los mejores valores en las tres métricas internas, pero reduce la red a
+un bloque de 62 hospitales y tres casos singulares. El paso de tres a cuatro
+grupos divide un conjunto de ocho hospitales en dos grupos que difieren en su
+forma de ingreso (urgencia frente a actividad programada) y en su peso medio
+GRD, y ambos son más estables que el grupo de ocho del que provienen.
+
+Frente a la clasificación administrativa, la concordancia fue baja
+(ARI $=0{,}112$; NMI $=0{,}107$): el núcleo generalista contiene 47 hospitales
+de Alta y 7 de Mediana Complejidad, y el grupo de carga clínica reúne 2 y 3
+establecimientos, respectivamente. Ambas clasificaciones asignan de forma
+distinta a los hospitales, pero esta divergencia no indica cuál es correcta ni
+demuestra por sí sola que midan dimensiones distintas de la red.
+
+\section{Alcances y limitaciones}
+\label{sec:conclusiones-alcances}
+
+Los perfiles describen actividad clínica registrada, no calidad, desempeño ni
+eficiencia. El estudio no incorporó costos, camas, equipamiento, dotación de
+personal, tiempos de espera ni desenlaces posteriores al alta, por lo que los
+resultados pueden apoyar una caracterización complementaria de la red, pero no
+justifican por sí solos decisiones de financiamiento ni de asignación de
+recursos.
+
+La validación realizada es interna. El submuestreo demuestra que la partición
+es estable frente a una perturbación específica, la exclusión aleatoria del
+$20\,\%$ de los hospitales, pero no demuestra que los perfiles se generalicen
+a hospitales nuevos, a otros períodos ni a fuentes de datos independientes.
+Lo mismo ocurre con la validación cruzada por bloques, cuyos dos bloques
+provienen de los mismos hospitales y período. Tampoco se contó con una
+evaluación de especialistas clínicos ni de gestores de la red que confirmara
+que las etiquetas asignadas representan adecuadamente las funciones efectivas
+de los establecimientos; esas etiquetas son, por tanto, interpretaciones
+derivadas de los indicadores.
+
+Tres advertencias se aplican a los análisis de los Capítulos~3 y~4 y se
+enuncian aquí una sola vez. Primero, las diferencias entre grupos en las
+variables usadas para agruparlos, el dendrograma y las proyecciones PCA en dos
+dimensiones describen la partición, pero no la validan de forma independiente,
+porque se construyen con la misma información que la formó. Segundo, las
+comparaciones de compactación con la clasificación del MINSAL sobre la matriz
+completa son descriptivas, porque Ward se ajustó en ese mismo espacio, y no
+prueban que una clasificación sea superior a la otra. Tercero, los percentiles
+obtenidos por submuestreo describen la variación entre submuestras y no son
+intervalos de confianza poblacionales. Por último, la hipótesis de trabajo se formuló
+después del análisis exploratorio de los datos, por lo que su contraste es
+descriptivo y no confirmatorio.
 
 La matriz final integra 27 variables clínico-operativas directas y ocho
 componentes principales de casuística. Estas componentes condensan
@@ -77,64 +143,42 @@ demanda demográfica-obstétrica aportan el $36{,}3\,\%$ de la distancia total,
 por lo que constituyen el bloque individual de mayor influencia. Esta evidencia
 impide interpretar los perfiles como independientes de la composición de la
 demanda. Aunque la ponderación por bloques conserva exactamente la partición
-principal ($ARI=1{,}000$), la exclusión de esas siete variables reduce la
-concordancia a $ARI=0{,}571$ y divide parte del núcleo generalista y del grupo
+principal ($\text{ARI}=1{,}000$), la exclusión de esas siete variables reduce la
+concordancia a $\text{ARI}=0{,}571$ y divide parte del núcleo generalista y del grupo
 de carga clínica. Por tanto, la demografía y la actividad obstétrica contribuyen
 de manera material a la separación y constituyen una dependencia explícita de
 la tipología, no un componente secundario.
 
-La comparación con MINSAL confirma que las dos clasificaciones describen
-dimensiones diferentes de la red. La concordancia entre Ward $K=4$ y las
-categorías de Alta y Mediana Complejidad fue baja
-(ARI $=0{,}112$; NMI $=0{,}107$). En particular, el núcleo generalista contiene
-47 hospitales de Alta y 7 de Mediana Complejidad, mientras que el grupo de carga
-clínica reúne 2 y 3 establecimientos, respectivamente. Esta divergencia no
-implica que una clasificación sea intrínsecamente correcta y la otra incorrecta, sino que
-demuestra que la clasificación administrativa y el patrón de producción clínica no
-son intercambiables.
+En la comparación de compactación con MINSAL, Ward $K=4$ mantuvo menor
+WSS/TSS en los bloques no utilizados para agrupar ($0{,}651$ frente a $0{,}956$
+al evaluar casuística, y $0{,}469$ frente a $0{,}938$ al evaluar variables
+directas). Sin embargo, al restringir Ward a $K=2$ para igualar el número de
+categorías de MINSAL, los intervalos bootstrap de ambas diferencias incluyeron
+cero. La ventaja observada depende, en parte, de la mayor granularidad de la
+solución y no permite declarar una clasificación superior para fines
+administrativos u operativos.
 
-La comparación interna original mostró menor dispersión para Ward que para
-MINSAL en la matriz completa, pero no se interpreta como una prueba confirmatoria:
-Ward fue construido optimizando esa misma geometría. Para evitar esa circularidad,
-se realizó una validación cruzada por bloques. Con Ward $K=4$, la evaluación en
-un bloque de variables no utilizado para agrupar mantuvo menor WSS/TSS que
-MINSAL en ambas direcciones: $0{,}651$ frente a $0{,}956$ al evaluar casuística,
-y $0{,}469$ frente a $0{,}938$ al evaluar variables directas. Sin embargo, al
-restringir Ward a $K=2$ para igualar el número de categorías de MINSAL, los
-intervalos bootstrap de ambas diferencias incluyeron cero. Por tanto, el estudio
-no establece una superioridad robusta de homogeneidad frente a MINSAL al controlar
-simultáneamente el espacio de evaluación y el número de grupos. La conclusión
-sostenible es más acotada: los perfiles Ward $K=4$ conservan compactación en
-bloques retenidos, pero su mayor granularidad contribuye a esa ventaja y no
-permite declarar una clasificación superior para fines administrativos u
-operativos.
-
-Los análisis de estabilidad y sensibilidad matizan el alcance de esta conclusión.
-La estabilidad se evaluó exclusivamente como propiedad interna de la solución
-Ward bajo submuestreo, y no como una comparación frente a MINSAL, cuyas categorías
-administrativas no se reestiman al modificar la muestra. En 100 submuestras sin
-reposición del $80\,\%$ de los hospitales, la mediana del ARI respecto de la
-solución completa fue $0{,}958$ y la del NMI fue $0{,}917$.
-En contraste, la subdivisión exploratoria del núcleo generalista no alcanzó una
-estabilidad comparable: para $K_{sub}=9$, la mediana de ARI fue $0{,}559$ y la
+La subdivisión exploratoria del núcleo generalista no alcanzó una estabilidad
+comparable a la de la partición principal: para $K_{sub}=9$, la mediana de ARI fue $0{,}559$ y la
 de NMI fue $0{,}774$, mientras que incluso la solución más compacta, $K_{sub}=2$, obtuvo un ARI
-mediano de $0{,}526$. Por ello, la tesis no sostiene nueve subtipos funcionales
-generalizables: presenta solo una separación exploratoria amplia en dos bloques
-y conserva el detalle de nueve grupos como material suplementario.
+mediano de $0{,}526$. Por ello, con estos datos el núcleo generalista no
+muestra una estructura interna reproducible: la tesis no sostiene subtipos
+funcionales dentro de él y conserva el detalle de nueve grupos solo como
+material suplementario.
 La transformación composicional CLR conservó exactamente la partición principal
-(ARI $=1{,}000$), con un Silhouette de $0{,}438$. En cambio, la exclusión de los
+(ARI $=1{,}000$), con un Silhouette de $0{,}437$. En cambio, la exclusión de los
 años 2020--2021 produjo una concordancia menor
-(ARI $=0{,}809$; NMI $=0{,}750$). En consecuencia, la separación global de los
+(ARI $=0{,}820$; NMI $=0{,}810$). En consecuencia, la separación global de los
 perfiles se sostiene bajo estas perturbaciones, pero las fronteras entre grupos
 pequeños y la interpretación de componentes finas de casuística son sensibles al
 período y a la representación utilizada.
 
-El análisis descriptivo posterior al agrupamiento, realizado variable por variable,
-identificó diferencias significativas, tras la corrección de
-Benjamini--Hochberg, en 26 de las 28 variables directas entre los cuatro grupos
-de Nivel 1. Este resultado permite caracterizar los perfiles obtenidos, pero no
-constituye una prueba independiente de la partición, porque las mismas variables
-participaron en su construcción. La permutación por columnas del flujo completo
+En el análisis descriptivo posterior al agrupamiento, realizado variable por
+variable, 26 de las 28 variables descriptivas (las 27 directas de la matriz y
+\texttt{peso\_medio\_cma}, que no participa en el agrupamiento) presentaron $p_{\text{BH}}<0{,}05$
+entre los cuatro grupos de Nivel 1 en una prueba de Kruskal--Wallis usada con
+fines descriptivos, dado el tamaño reducido de los grupos pequeños. Este resultado caracteriza los perfiles, pero no los valida de forma
+independiente (Sección~\ref{sec:conclusiones-alcances}). La permutación por columnas del flujo completo
 muestra que 26 diferencias no se obtienen cuando se destruye toda dependencia
 entre variables. Sin embargo, una nula normal multivariada que preserva la
 covarianza observada alcanzó o superó ese valor en 59 de 500 réplicas
@@ -143,14 +187,6 @@ como caracterización descriptiva de los perfiles, no como evidencia de que la
 partición exceda una geometría correlacionada sin grupos explícitos. Esta
 limitación refuerza la necesidad de validación externa con nuevos años,
 hospitales o variables no utilizadas para descubrir la partición.
-
-La interpretación de los grupos debe mantener una distinción fundamental: los
-perfiles identificados describen actividad clínica registrada, pero no miden
-calidad, desempeño ni eficiencia. El estudio no incorporó costos, camas,
-equipamiento, dotación de personal, tiempos de espera ni desenlaces posteriores
-al alta. Por ello, los resultados pueden apoyar una caracterización
-complementaria de la red, pero no justifican por sí solos decisiones de
-financiamiento, asignación de recursos o evaluación de desempeño institucional.
 
 Las principales limitaciones se relacionan con la naturaleza administrativa de
 los datos, la heterogeneidad en las prácticas de codificación, la inclusión de
@@ -162,14 +198,21 @@ la asignación de esos casos no debe presentarse como una frontera funcional
 rígida.
 La prueba CLR indica que la clausura composicional no alteró la identidad de los
 cuatro grupos en este análisis, pero no excluye que otras transformaciones, como
-ILR, aporten matices adicionales. Del mismo modo, la estabilidad temporal permite
+ILR, aporten matices adicionales. Del mismo modo, la estabilidad bajo
+submuestreo y frente a la exclusión de 2020--2021 permite
 sostener la existencia de perfiles generales, pero no interpretar de manera
 rígida las asignaciones que se encuentran próximas a los límites entre grupos.
 
-Como trabajo futuro, resulta prioritario validar longitudinalmente el pipeline
-con nuevos años de egresos y evaluar su generalización al incorporar hospitales
-recientemente integrados al sistema GRD. También sería relevante combinar el
-perfil funcional con demanda territorial, recursos humanos, camas, costos y
-resultados clínicos. Esa integración permitiría pasar desde una tipología
-descriptiva de la producción hacia análisis más completos de organización,
-capacidad y eficiencia de la red asistencial.
+\section{Trabajo futuro}
+
+Resulta prioritario validar longitudinalmente el pipeline con nuevos años de
+egresos y evaluar su generalización al incorporar los siete hospitales
+excluidos y otros recientemente integrados al sistema GRD. Una segunda línea es
+la validación externa de los perfiles con especialistas clínicos y gestores de
+la red, que contraste las etiquetas propuestas con el conocimiento de las
+funciones efectivas de cada establecimiento. También sería relevante combinar
+el perfil funcional con demanda territorial, recursos humanos, camas, costos y
+resultados clínicos, y explorar otras medidas de distancia que comparen la
+forma de los perfiles y no solo su nivel. Esa integración permitiría pasar
+desde una tipología descriptiva de la producción hacia análisis más completos
+de organización, capacidad y eficiencia de la red asistencial.

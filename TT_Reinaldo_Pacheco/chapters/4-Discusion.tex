@@ -5,7 +5,7 @@
 \label{cap:resultados}
 
 En este capítulo se presentan los resultados obtenidos tras aplicar el
-procedimiento de clustering a los egresos hospitalarios de establecimientos
+procedimiento de agrupamiento a los egresos hospitalarios de establecimientos
 públicos chilenos de alta y mediana complejidad durante el período 2019--2024.
 Se reportan la selección de las particiones global del Nivel~1 y del núcleo
 generalista del Nivel~2, junto con los perfiles clínico-operativos de los grupos
@@ -16,26 +16,53 @@ agrupamiento, el contraste con la clasificación administrativa del MINSAL, la
 detección de hospitales atípicos y los análisis de sensibilidad algorítmica, de
 elegibilidad, temporal y composicional.
 
+La Tabla~\ref{tab:hoja-ruta} indica qué secciones responden a cada objetivo
+específico. Las secciones de contribución de bloques
+(Sección~\ref{sec:res-bloques}), de subtipología del Nivel~2
+(Sección~\ref{sec:nivel2}) y de regresión LASSO
+(Sección~\ref{sec:res-lasso}) son análisis complementarios: matizan la
+interpretación de los resultados principales, pero no responden por sí solas a
+un objetivo. La Sección~\ref{sec:sintesis-objetivos} resume, para cada objetivo,
+el resultado central, su evidencia y su límite.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondencia entre objetivos específicos y secciones de resultados.}
+\label{tab:hoja-ruta}
+\begin{tabular}{p{7.5cm} p{6cm}}
+\toprule
+\textbf{Objetivo específico} & \textbf{Secciones} \\
+\midrule
+1. Construir la matriz institucional & \ref{sec:universo} \\
+2. Determinar la segmentación funcional & \ref{sec:nivel1} \\
+3. Evaluar la estabilidad de la segmentación & \ref{sec:res-estabilidad} y \ref{sec:sensibilidad-analisis} \\
+4. Caracterizar los perfiles & \ref{sec:nivel1} (perfiles) y \ref{sec:res-validacion} \\
+5. Identificar establecimientos atípicos & \ref{sec:res-outliers} \\
+6. Contrastar con la clasificación MINSAL & \ref{sec:res-minsal} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Universo de análisis y variables}
 \label{sec:universo}
 
 El universo final de análisis, tras aplicar los criterios de inclusión y
 exclusión descritos en la Sección~\ref{sec:elegibilidad}, quedó constituido por
 $n=65$ establecimientos. La caracterización de estos hospitales se realizó a
-partir de una matriz integrada de 35 variables empleadas en el clustering. Esta
+partir de una matriz integrada de 35 variables empleadas en el agrupamiento. Esta
 matriz combina 27 variables clínico-operativas directas, descritas en la
 Tabla~\ref{tab:variables}, y ocho componentes principales de casuística
 (\texttt{dim\_01} a \texttt{dim\_08}), que concentran el $72{,}3\%$ de la
 varianza acumulada de la representación de casuística.
 
 El indicador \texttt{peso\_medio\_cma} se reporta en la estadística descriptiva,
-pero no se incorpora en la matriz de clustering. Su exclusión responde a que no
+pero no se incorpora en la matriz de agrupamiento. Su exclusión responde a que no
 es una medida comparable cuando un establecimiento no registra actividad CMA,
 pues en ese caso no corresponde interpretar la ausencia de casos como un peso
 medio de complejidad nulo.
 
 La Tabla~\ref{tab:resumen-matriz} sintetiza la composición de la matriz
-institucional utilizada como entrada al procedimiento de clustering.
+institucional utilizada como entrada al procedimiento de agrupamiento.
 
 \begin{table}[htbp]
 \centering
@@ -47,7 +74,8 @@ institucional utilizada como entrada al procedimiento de clustering.
 \midrule
 Hospitales (filas) & 65 \\
 Período cubierto & 2019--2024 (6 años) \\
-Registros de egreso procesados & 5{,}808{,}515 \\
+Registros de egreso procesados (72 establecimientos) & 5.808.515 \\
+Egresos del universo analizado (65 hospitales) & 5.756.850 \\
 \addlinespace
 \multicolumn{2}{l}{\textit{Variables originales antes de la reducción PCA}} \\
 \addlinespace
@@ -58,12 +86,12 @@ Registros de egreso procesados & 5{,}808{,}515 \\
 \quad Variables de casuística CIE-10 / CIE-9-MC / GRD & 63 \\
 \quad \textbf{Total de variables originales} & \textbf{91} \\
 \addlinespace
-\multicolumn{2}{l}{\textit{Matriz final utilizada en el clustering}} \\
+\multicolumn{2}{l}{\textit{Matriz final utilizada en el agrupamiento}} \\
 \addlinespace
 \quad Variables clínico-operativas directas & 27 \\
 \quad \textit{(6 gestión + 2 diversidad + 1 CMA + 18 perfil funcional)} & \\
 \quad Componentes PCA de casuística & 8 \\
-\quad \textbf{Total de variables en clustering} & \textbf{35} \\
+\quad \textbf{Total de variables en agrupamiento} & \textbf{35} \\
 \quad Varianza de casuística retenida con 8 componentes & 72{,}3\% \\
 \bottomrule
 \end{tabular}
@@ -79,32 +107,32 @@ hospitalaria ($n=65$).}
 \textbf{Variable} & \textbf{Media} & \textbf{Desv. Est.} &
 \textbf{Mínimo} & \textbf{Mediana} & \textbf{Máximo} \\
 \midrule
-Egresos por año & 12{,}518 & 7{,}644 & 2{,}663 & 10{,}667 & 39{,}066 \\
-Estancia media (días) & 6{,}8 & 1{,}4 & 4{,}2 & 7{,}0 & 11{,}8 \\
-Estancia mediana (días) & 3{,}4 & 0{,}778 & 2{,}0 & 3{,}0 & 7{,}0 \\
-Peso medio GRD & 1{,}0 & 0{,}243 & 0{,}670 & 0{,}959 & 2{,}1 \\
-Severidad media & 1{,}7 & 0{,}123 & 1{,}4 & 1{,}7 & 2{,}0 \\
-Mortalidad media & 1{,}5 & 0{,}122 & 1{,}3 & 1{,}5 & 1{,}9 \\
-Entropía GRD & 0{,}814 & 0{,}030 & 0{,}704 & 0{,}817 & 0{,}866 \\
-Comorbilidades promedio & 4{,}7 & 0{,}983 & 2{,}8 & 4{,}5 & 7{,}1 \\
-Tasa de CMA & 15{,}1\% & 7{,}9\% & 0{,}000\% & 14{,}3\% & 41{,}6\% \\
+Egresos por año & 12.376 & 7.534 & 2.655 & 10.667 & 38.090 \\
+Estancia media (días) & 6{,}9 & 1{,}5 & 4{,}2 & 7{,}0 & 11{,}8 \\
+Estancia mediana (días) & 3{,}4 & 0{,}788 & 2{,}0 & 3{,}0 & 7{,}0 \\
+Peso medio GRD & 1{,}0 & 0{,}254 & 0{,}670 & 0{,}962 & 2{,}2 \\
+Severidad media & 1{,}7 & 0{,}136 & 1{,}4 & 1{,}7 & 2{,}1 \\
+Mortalidad media & 1{,}6 & 0{,}134 & 1{,}3 & 1{,}5 & 2{,}0 \\
+Entropía GRD & 0{,}817 & 0{,}031 & 0{,}704 & 0{,}819 & 0{,}872 \\
+Comorbilidades promedio & 4{,}7 & 1{,}0 & 2{,}8 & 4{,}5 & 7{,}1 \\
+Tasa de CMA & 15{,}2\% & 7{,}9\% & 0{,}000\% & 14{,}4\% & 41{,}8\% \\
 Peso medio CMA & 0{,}545 & 0{,}076 & 0{,}406 & 0{,}545 & 0{,}844 \\
-CV de estancia & 2{,}0 & 0{,}435 & 1{,}2 & 1{,}9 & 3{,}0 \\
-Edad mediana (años) & 42{,}4 & 10{,}9 & 4{,}0 & 42{,}0 & 64{,}2 \\
-Pabellones promedio & 0{,}533 & 0{,}209 & 0{,}186 & 0{,}494 & 1{,}4 \\
-\% Alta a domicilio & 87{,}5\% & 4{,}7\% & 75{,}9\% & 88{,}6\% & 98{,}0\% \\
-\% Alta fallecido & 3{,}4\% & 1{,}2\% & 0{,}312\% & 3{,}4\% & 6{,}7\% \\
-\% Alta traslado & 4{,}9\% & 2{,}9\% & 1{,}4\% & 3{,}8\% & 16{,}4\% \\
-\% Estancia larga & 3{,}2\% & 1{,}4\% & 0{,}584\% & 3{,}4\% & 7{,}3\% \\
-\% Femenino fértil & 30{,}6\% & 9{,}6\% & 1{,}8\% & 31{,}7\% & 47{,}6\% \\
+CV de estancia & 2{,}0 & 0{,}429 & 1{,}2 & 1{,}9 & 3{,}0 \\
+Edad mediana (años) & 42{,}3 & 11{,}0 & 4{,}0 & 41{,}9 & 64{,}2 \\
+Pabellones promedio & 0{,}531 & 0{,}208 & 0{,}180 & 0{,}494 & 1{,}4 \\
+\% Alta a domicilio & 87{,}5\% & 4{,}8\% & 75{,}9\% & 88{,}5\% & 97{,}9\% \\
+\% Alta fallecido & 3{,}4\% & 1{,}2\% & 0{,}317\% & 3{,}4\% & 6{,}7\% \\
+\% Alta traslado & 4{,}9\% & 2{,}9\% & 1{,}4\% & 3{,}7\% & 16{,}4\% \\
+\% Estancia larga & 3{,}3\% & 1{,}5\% & 0{,}584\% & 3{,}4\% & 7{,}3\% \\
+\% Femenino fértil & 30{,}7\% & 9{,}6\% & 1{,}8\% & 31{,}7\% & 47{,}6\% \\
 \% Geriátrico & 25{,}9\% & 8{,}6\% & 0{,}000\% & 25{,}7\% & 48{,}3\% \\
-\% Ingresos obstétricos & 18{,}2\% & 8{,}7\% & 0{,}000\% & 19{,}3\% & 34{,}7\% \\
-\% Origen emergencia & 58{,}7\% & 18{,}0\% & 0{,}032\% & 61{,}8\% & 86{,}2\% \\
-\% Origen referencia & 11{,}5\% & 10{,}7\% & 0{,}520\% & 9{,}2\% & 61{,}1\% \\
-\% Pediátrico & 16{,}1\% & 18{,}2\% & 0{,}000\% & 14{,}1\% & 96{,}6\% \\
-\% Programada & 21{,}3\% & 13{,}0\% & 1{,}0\% & 17{,}9\% & 81{,}6\% \\
-\% Urgencia & 60{,}5\% & 11{,}4\% & 18{,}4\% & 60{,}9\% & 99{,}0\% \\
-\% Uso de pabellón & 42{,}4\% & 9{,}3\% & 18{,}6\% & 42{,}8\% & 77{,}7\% \\
+\% Ingresos obstétricos & 18{,}3\% & 8{,}7\% & 0{,}000\% & 19{,}4\% & 35{,}1\% \\
+\% Origen emergencia & 59{,}2\% & 18{,}0\% & 0{,}032\% & 61{,}8\% & 86{,}2\% \\
+\% Origen referencia & 11{,}6\% & 10{,}6\% & 0{,}520\% & 9{,}3\% & 61{,}1\% \\
+\% Pediátrico & 16{,}2\% & 18{,}2\% & 0{,}000\% & 14{,}1\% & 96{,}6\% \\
+\% Programada & 20{,}6\% & 13{,}0\% & 1{,}0\% & 17{,}3\% & 82{,}8\% \\
+\% Urgencia & 61{,}0\% & 11{,}5\% & 17{,}2\% & 61{,}9\% & 99{,}0\% \\
+\% Uso de pabellón & 42{,}3\% & 9{,}2\% & 18{,}0\% & 42{,}8\% & 77{,}7\% \\
 Proporción de egresos neonatales & 2{,}5\% & 1{,}4\% & 0{,}000\% & 2{,}7\% & 5{,}6\% \\
 Tasa de prematurez & 6{,}5\% & 3{,}6\% & 0{,}000\% & 6{,}5\% & 13{,}1\% \\
 \bottomrule
@@ -113,16 +141,16 @@ Tasa de prematurez & 6{,}5\% & 3{,}6\% & 0{,}000\% & 6{,}5\% & 13{,}1\% \\
 
 La Tabla~\ref{tab:descriptiva-variables} muestra una heterogeneidad importante
 en el volumen de actividad, el perfil de pacientes y los indicadores clínicos de
-los establecimientos analizados. Los egresos anuales varían entre 2{,}663 y 39{,}066
+los establecimientos analizados. Los egresos anuales varían entre 2.655 y 38.090
 por hospital, lo que evidencia diferencias sustantivas en la escala asistencial.
 Asimismo, la proporción de ingresos de urgencia presenta una media de
-$60{,}5\%$ y alcanza un máximo de $99{,}0\%$, mientras que la proporción de
+$61{,}0\%$ y alcanza un máximo de $99{,}0\%$, mientras que la proporción de
 egresos pediátricos varía entre $0{,}0\%$ y $96{,}6\%$.
 
 El peso medio GRD también presenta variación entre establecimientos, con valores
-entre $0{,}670$ y $2{,}131$, al igual que los indicadores de edad, actividad
+entre $0{,}670$ y $2{,}237$, al igual que los indicadores de edad, actividad
 obstétrica, uso de pabellón, cirugía mayor ambulatoria y comorbilidades. Esta
-heterogeneidad multidimensional motiva el uso de clustering como herramienta
+heterogeneidad multidimensional motiva el uso de agrupamiento como herramienta
 exploratoria para identificar perfiles funcionales de hospitales con patrones de
 actividad y casuística relativamente similares.
 
@@ -148,8 +176,8 @@ $\rho=0{,}926$; $n=65$), por lo que ambas variables contienen información
 redundante respecto de la orientación obstétrico-neonatal. La correlación con la
 proporción de egresos de mujeres fértiles también es alta, pero inferior al
 umbral de redundancia predefinido ($\rho=0{,}876$). El análisis de sensibilidad
-al retirar \texttt{tasa\_partos} modifica la solución ($ARI=0{,}635$;
-$NMI=0{,}696$), por
+al retirar \texttt{tasa\_partos} modifica la solución ($\text{ARI}=0{,}635$;
+$\text{NMI}=0{,}696$), por
 lo que la redundancia no equivale a irrelevancia geométrica. Se conserva la
 variable por compatibilidad con el diseño obstétrico-neonatal, pero el resultado
 no se atribuye a una medida independiente de partos ni se interpreta como una
@@ -173,10 +201,10 @@ Componentes PCA de casuística & 8 & 20,9\% \\
 
 La Tabla~\ref{tab:sensibilidad-bloques} evalúa dos sensibilidades. La
 ponderación por $1/\sqrt{p_b}$ por bloque conserva exactamente la partición
-principal ($ARI=NMI=1{,}000$) y mejora marginalmente sus métricas internas.
+principal ($\text{ARI}=\text{NMI}=1{,}000$) y mejora marginalmente sus métricas internas.
 En cambio, al excluir las siete variables demográfico-obstétricas, la
-concordancia disminuye de forma importante ($ARI=0{,}571$; $NMI=0{,}599$): los
-clústeres pediátrico y monográfico permanecen separados, pero seis hospitales
+concordancia disminuye de forma importante ($\text{ARI}=0{,}571$; $\text{NMI}=0{,}599$): los
+grupos pediátrico ($C0$) y de especialización clínica ($C3$) permanecen separados, pero seis hospitales
 del núcleo y tres del grupo $C2$ cambian de agrupación. La menor cohesión de
 esta solución (Silhouette $=0{,}238$ frente a $0{,}398$) indica que el bloque
 excluido contribuye materialmente a la separación, por tanto, los perfiles no
@@ -208,10 +236,10 @@ dimensiones clínicas, incluidas algunas cargas obstétricas.
 \end{minipage}
 \end{table}
 
-\section{Clustering de nivel 1}
+\section{Agrupamiento de nivel 1}
 \label{sec:nivel1}
 
-El clustering de Nivel 1 se aplicó sobre el universo de 65 establecimientos,
+El agrupamiento de Nivel 1 se aplicó sobre el universo de 65 establecimientos,
 siguiendo la metodología descrita en la
 Sección~\ref{sec:metodo-clustering}. Para examinar el comportamiento de las
 métricas de validación en función del número de grupos ($K$), se evaluaron las
@@ -226,7 +254,7 @@ Tabla~\ref{tab:metricas-nivel1}.
 \begin{tabular}{c c c c l}
 \toprule
 \textbf{$K$} & \textbf{Silhouette} & \textbf{Calinski-Harabasz} &
-\textbf{Davies-Bouldin} & \textbf{Tamaños de clústeres} \\
+\textbf{Davies-Bouldin} & \textbf{Tamaños de grupos} \\
 \midrule
 2 & 0,600 & 25,3 & 0,485 & 62, 3 \\
 3 & 0,448 & 23,4 & 1,260 & 54, 8, 3 \\
@@ -235,9 +263,9 @@ Tabla~\ref{tab:metricas-nivel1}.
 5 & 0,207 & 19,7 & 1,468 & 40, 14, 5, 3, 3 \\
 6 & 0,210 & 18,7 & 1,241 & 40, 14, 5, 3, 2, 1 \\
 7 & 0,219 & 17,5 & 1,127 & 40, 14, 3, 3, 2, 2, 1 \\
-8 & 0,152 & 16,7 & 1,280 & 29, 14, 11, 3, 2, 2, 1 \\
-9 & 0,164 & 16,3 & 1,255 & 29, 11, 8, 6, 3, 2, 2, 1 \\
-10 & 0,158 & 15,8 & 1,133 & 29, 10, 8, 6, 3, 2, 2, 1, 1 \\
+8 & 0,152 & 16,7 & 1,280 & 29, 14, 11, 3, 3, 2, 2, 1 \\
+9 & 0,164 & 16,3 & 1,255 & 29, 11, 8, 6, 3, 3, 2, 2, 1 \\
+10 & 0,158 & 15,8 & 1,133 & 29, 10, 8, 6, 3, 3, 2, 2, 1, 1 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -247,36 +275,140 @@ métricas internas, con Silhouette $=0{,}600$, Calinski-Harabasz $=25{,}3$ y
 Davies-Bouldin $=0{,}485$. La
 comparación entre $K=3$ y $K=4$ es mixta: $K=3$ presenta valores superiores de
 Silhouette y Calinski-Harabasz, mientras que $K=4$ obtiene un Davies-Bouldin
-menor. Por tanto, la selección de $K=4$ no responde a la optimización conjunta
-de las métricas internas, sino al criterio interpretativo definido para el
-perfilamiento funcional de la red.
+menor. Un mínimo local de Davies-Bouldin no basta, por sí solo, para preferir
+$K=4$, porque ese índice resume la relación entre dispersión y separación de los
+grupos y no la existencia de cuatro perfiles clínicos. Por tanto, la selección de
+$K=4$ no responde a la optimización de las métricas internas.
 
-Sin embargo, estas soluciones tienen una utilidad limitada para el objetivo de
-perfilamiento funcional. La solución $K=2$ agrupa a 62 de los 65 hospitales en
-un bloque amplio frente a tres establecimientos singulares. La solución $K=3$, aunque separa tres grupos, todavía reúne en un mismo clúster a ocho establecimientos que, al pasar a $K=4$, se distinguen en dos grupos de cinco y tres hospitales con perfiles clínico-operativos diferentes.
+Las métricas no fijan el número de grupos; describen el costo de cada
+alternativa. La solución $K=2$ es la más compacta y separada, pero
+reduce la red a los tres hospitales pediátricos frente a un bloque de 62
+establecimientos, lo que no alcanza para el perfilamiento funcional que persigue
+el estudio. La solución $K=3$ separa además un grupo de ocho hospitales. La
+decisión relevante es, entonces, si conviene dividir ese grupo de ocho en los
+dos grupos de cinco y tres hospitales que produce $K=4$.
 
-Siguiendo el criterio declarado en la Sección~\ref{sec:seleccion-k}, se adoptó
-la partición $K=4$. Esta elección se declara explícitamente como un compromiso interpretativo,
-pues identifica un núcleo de 54 hospitales generalistas, tres hospitales pediátricos,
-tres establecimientos de especialización clínica heterogénea y un grupo de cinco
-hospitales con una combinación particular de
-carga clínica, estancia y composición de pacientes. La solución presenta un
-Silhouette de $0{,}398$ y un Davies-Bouldin de $0{,}994$. En consecuencia, no se
-interpreta como el número óptimo de grupos según un criterio estadístico formal,
-sino como una partición útil para describir la heterogeneidad funcional de la
-red.
+Siguiendo el criterio de la Sección~\ref{sec:seleccion-k}, la división se
+adoptó porque los dos grupos resultantes difieren en variables
+clínico-operativas interpretables. La Tabla~\ref{tab:c2-c3} compara ambos
+grupos en la escala original de las variables. En cuatro de ellas los rangos
+no se solapan: los cinco hospitales de $C2$ reciben la mayor parte de sus
+pacientes por urgencia y desde emergencia, y trasladan una proporción mayor de
+sus egresos, mientras que los tres de $C3$ concentran su actividad en ingresos
+programados. $C3$ registra además un peso medio GRD cercano al doble del de $C2$
+y actividad obstétrica y de CMA prácticamente nula. La solución $K=5$, en
+cambio, no divide un grupo pequeño, sino el núcleo generalista, en bloques de 40
+y 14 hospitales, y su Silhouette desciende a $0{,}207$; la exploración de la
+estructura interna de ese núcleo se reserva para el Nivel~2. Desde $K=6$
+aparecen además grupos de uno o dos hospitales.
 
-Las soluciones $K=4$ y $K=5$ no presentan grupos de uno o dos establecimientos. A partir de $K=6$ aparecen grupos unitarios, por lo que las particiones posteriores son menos apropiadas para la caracterización comparativa de perfiles institucionales. Entre las soluciones sin grupos unitarios o binarios, se privilegia $K=4$ porque identifica los cuatro perfiles globales de la red sin subdividir el núcleo generalista. La heterogeneidad interna de ese núcleo se examina de manera separada y explícitamente exploratoria mediante el clustering de Nivel~2.
+\begin{table}[htbp]
+\centering
+\caption{Grupos $C2$ y $C3$, en que $K=4$ divide el grupo de ocho hospitales de $K=3$: variables cuyos rangos no se solapan y variables de casuística seleccionadas (escala original).}
+\label{tab:c2-c3}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Variable} & \textbf{$C2$ ($n=5$): mediana [mín; máx]} &
+\textbf{$C3$ ($n=3$): mediana [mín; máx]} \\
+\midrule
+\% Origen emergencia & 51,2 [35,1; 86,2] & 0,7 [0,0; 15,1] \\
+\% Ingreso por urgencia & 74,7 [67,1; 99,0] & 34,6 [17,2; 54,7] \\
+\% Ingreso programado & 14,8 [1,0; 20,1] & 65,4 [45,3; 82,8] \\
+\% Alta por traslado & 9,7 [7,6; 12,7] & 3,7 [3,2; 3,7] \\
+\addlinespace
+Peso medio GRD & 0,945 [0,835; 1,521] & 1,874 [1,315; 2,237] \\
+Tasa de CMA (\%) & 34,9 [0,1; 41,8] & 0,0 [0,0; 10,0] \\
+\% Ingresos obstétricos & 10,5 [0,0; 19,1] & 0,0 [0,0; 0,1] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\normalsize\raggedright
+\textit{Nota.} $C2$: HUAP Dr.\ Alejandro del Río, Hospital Del Salvador,
+Hospital Dr.\ Abraham Godoy (Lautaro), Hospital Intercultural de Nueva Imperial
+y Hospital de Pitrufquén. $C3$: INER, Instituto de Neurocirugía Dr.\ Alfonso
+Asenjo y Hospital Dr.\ Eduardo Pereira Ramírez. Las cuatro primeras filas son
+las únicas variables directas con rangos sin solape entre ambos grupos. Fuente:
+elaboración propia.
+\end{minipage}
+\end{table}
+
+La partición $K=4$ identifica así un núcleo de 54 hospitales generalistas, tres
+hospitales pediátricos, tres establecimientos de especialización clínica
+heterogénea y cinco hospitales de carga clínica heterogénea. Presenta un
+Silhouette de $0{,}398$ y un Davies-Bouldin de $0{,}994$. No se interpreta como
+el número óptimo de grupos según un criterio estadístico formal, sino como una
+partición descriptiva útil para caracterizar la heterogeneidad funcional de la
+red. La distinción entre $C2$ y $C3$ debe leerse con cautela: el Hospital
+Dr.\ Eduardo Pereira Ramírez tiene un Silhouette individual negativo y su
+asignación a $C3$ es ambigua (Sección~\ref{sec:res-outliers-combinados}).
+
+Como evaluación posterior a la elección, y no como criterio para realizarla, la
+Tabla~\ref{tab:estabilidad-por-k} compara la estabilidad bajo submuestreo de
+las alternativas $K \in \{2,\ldots,5\}$ con el esquema de la
+Sección~\ref{sec:bootstrap}. El grupo de ocho hospitales de $K=3$ es el menos
+estable de todas las soluciones vecinas (Jaccard medio $0{,}634$). Al dividirlo,
+los dos grupos resultantes son más estables que el grupo original ($0{,}750$
+para $C2$ y $0{,}890$ para $C3$) y el ARI mediano sube de $0{,}773$ a $0{,}917$.
+$K=5$ es la menos estable (ARI mediano $0{,}555$), con un grupo de 14
+hospitales que rara vez se reproduce (Jaccard $0{,}413$). $K=2$ coincide con la
+solución completa en 94 de las 100 submuestras; su percentil inferior de ARI es
+negativo porque, en las seis réplicas que conservan un solo hospital pediátrico,
+el primer corte del árbol deja de separar a ese hospital y aísla en su lugar a
+otro conjunto de establecimientos. La separación de $K=2$ depende, por tanto,
+de que los tres hospitales pediátricos estén presentes. Esta evaluación es coherente con la elección de
+$K=4$, pero no la demuestra (Sección~\ref{sec:conclusiones-alcances}). Además, $C2$ es el grupo más sensible de la solución
+adoptada.
+
+\begin{table}[htbp]
+\centering
+\caption{Estabilidad bajo submuestreo de las alternativas de $K$ (100 submuestras de 52 hospitales).}
+\label{tab:estabilidad-por-k}
+\begin{tabular}{c l c c c}
+\toprule
+\textbf{$K$} & \textbf{Tamaños} & \textbf{ARI mediano} &
+\textbf{ARI P2,5} & \textbf{Jaccard mínimo por grupo} \\
+\midrule
+2 & 62, 3 & 1,000 & $-0{,}029$ & 0,941 \\
+3 & 54, 8, 3 & 0,773 & 0,547 & 0,634 \\
+\bfseries 4 & \bfseries 54, 5, 3, 3 & \bfseries 0,917 & \bfseries 0,588 & \bfseries 0,750 \\
+5 & 40, 14, 5, 3, 3 & 0,555 & 0,305 & 0,413 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\normalsize\raggedright
+\textit{Nota.} Mismo esquema y semilla que la Sección~\ref{sec:res-estabilidad}.
+El Jaccard mínimo corresponde al grupo menos reproducible de cada solución.
+Fuente: elaboración propia.
+\end{minipage}
+\end{table}
+
+Una vez aplicado el criterio, tres resultados que no intervinieron en la
+elección permiten evaluar la solución adoptada. Primero, la división de $K=4$
+es estable: el ARI mediano sube de $0{,}773$ con $K=3$ a $0{,}917$ con $K=4$, y
+todos los grupos superan un Jaccard de $0{,}60$, mientras que $K=5$ cae a
+$0{,}555$. Segundo, el índice de Davies--Bouldin de $K=4$ ($0{,}994$) es mejor
+que el de $K=3$ y que el de todas las soluciones con más grupos
+(Tabla~\ref{tab:metricas-nivel1}). Tercero, en la validación cruzada por
+bloques (Sección~\ref{sec:res-homogeneidad-cruzada}), las particiones de cuatro
+grupos son más compactas en las variables no utilizadas para agrupar que las
+de dos. Como la razón WSS/TSS disminuye al aumentar el número de grupos incluso
+con asignaciones aleatorias, la comparación se hace respecto de la referencia
+$(n-K)/(n-1)$ de cada solución, que vale $0{,}953$ con $K=4$ y $0{,}984$ con
+$K=2$. Con $K=4$, las razones observadas ($0{,}651$ y $0{,}469$) equivalen al
+$68\,\%$ y al $49\,\%$ de su referencia, frente al $86\,\%$ y al $69\,\%$
+con $K=2$ ($0{,}846$ y $0{,}678$). Estos resultados
+respaldan la elección, pero no la convierten en un óptimo estadístico: $K=4$
+sigue siendo una decisión descriptiva.
 
 El dendrograma de la Figura~\ref{fig:dendrograma-global} ilustra el proceso de
 fusión jerárquica de Ward y los cortes correspondientes a $K=2$, $K=3$ y $K=4$.
-La figura es una representación descriptiva de la estructura del agrupamiento
-y, por sí sola, no constituye una validación independiente de la partición.
 
-Los tres hospitales pediátricos del clúster $C0$ se separan claramente del
-núcleo generalista, pues concentran más del $95\,\%$ de sus egresos en población
-pediátrica y sus coeficientes Silhouette individuales son positivos
-($0{,}627$ a $0{,}736$). Los tres establecimientos del clúster $C3$ presentan
+Los tres hospitales pediátricos del grupo $C0$ se separan claramente del
+núcleo generalista, pues entre el $92{,}5\,\%$ y el $96{,}6\,\%$ de sus egresos
+corresponden a población pediátrica y sus coeficientes Silhouette individuales
+son positivos ($0{,}640$ a $0{,}742$). Los tres establecimientos del grupo $C3$ presentan
 un perfil de mayor complejidad y especialización, aunque sus valores individuales
 de Silhouette son más heterogéneos. Por ello, la caracterización de los grupos
 pequeños se limita a describir sus perfiles clínico-operativos. En particular,
@@ -286,23 +418,23 @@ asignaciones individuales de los establecimientos de $C3$ sean inequívocas.
 El análisis MST-kNN presentado en la
 Sección~\ref{sec:sensibilidad-analisis} entrega evidencia de sensibilidad
 interna consistente con la separación de los establecimientos especializados
-respecto del núcleo generalista, pero no equivale a una validación externa.
+respecto del núcleo generalista.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{img/dendrograma_ward_nivel1.png}
-\caption{Dendrograma Ward del Nivel~1, partición en cuatro clústeres ($K=4$).}
+\includegraphics[width=\textwidth]{img/dendrograma_ward_nivel1.pdf}
+\caption{Dendrograma Ward del Nivel~1, partición en cuatro grupos ($K=4$).}
 \label{fig:dendrograma-global}
 \end{figure}
 
-Para caracterizar cuantitativamente los cuatro clústeres obtenidos, la
+Para caracterizar cuantitativamente los cuatro grupos obtenidos, la
 Tabla~\ref{tab:perfiles-nivel1} presenta las medianas de variables
 clínico-operativas seleccionadas. Estas diferencias permiten describir los
 perfiles antes de asignarles etiquetas funcionales.
 
 \begin{table}[htbp]
 \centering
-\caption{Medianas de los perfiles funcionales de los clústeres del Nivel 1
+\caption{Medianas de los perfiles funcionales de los grupos del Nivel 1
 ($K=4$).}
 \label{tab:perfiles-nivel1}
 \begin{tabular}{l c c c c}
@@ -310,18 +442,18 @@ perfiles antes de asignarles etiquetas funcionales.
 \textbf{Variable} & \textbf{$C0$ ($n=3$)} & \textbf{$C1$ ($n=54$)} &
 \textbf{$C2$ ($n=5$)} & \textbf{$C3$ ($n=3$)} \\
 \midrule
-Egresos por año & 7{,}115 & 13{,}124 & 4{,}627 & 4{,}038 \\
-Estancia media (días) & 6{,}1 & 6{,}8 & 8{,}7 & 8{,}7 \\
-Peso medio GRD & 1{,}202 & 0{,}947 & 0{,}943 & 1{,}874 \\
+Egresos por año & 6.928 & 13.124 & 4.626 & 3.689 \\
+Estancia media (días) & 6{,}2 & 6{,}9 & 8{,}7 & 9{,}5 \\
+Peso medio GRD & 1{,}202 & 0{,}947 & 0{,}945 & 1{,}874 \\
 Entropía GRD (índice 0--1) & 0{,}789 & 0{,}821 & 0{,}832 & 0{,}775 \\
-Severidad media & 1{,}949 & 1{,}666 & 1{,}908 & 1{,}892 \\
-Comorbilidades promedio & 3{,}68 & 4{,}45 & 5{,}52 & 6{,}00 \\
-Tasa de CMA & 13{,}5\% & 14{,}4\% & 34{,}8\% & 0{,}0\% \\
+Severidad media & 1{,}956 & 1{,}674 & 1{,}914 & 2{,}000 \\
+Comorbilidades promedio & 3{,}71 & 4{,}48 & 5{,}52 & 6{,}26 \\
+Tasa de CMA & 14{,}4\% & 14{,}4\% & 34{,}9\% & 0{,}0\% \\
 Egresos pediátricos & 95{,}4\% & 14{,}2\% & 2{,}5\% & 0{,}0\% \\
-Egresos geriátricos & 0{,}0\% & 25{,}6\% & 37{,}2\% & 46{,}0\% \\
+Egresos geriátricos & 0{,}0\% & 25{,}5\% & 37{,}2\% & 45{,}9\% \\
 Ingresos obstétricos & 0{,}0\% & 20{,}0\% & 10{,}5\% & 0{,}0\% \\
-Proporción de egresos neonatales & 0{,}0\% & 2{,}8\% & 0{,}461\% & 0{,}0\% \\
-Edad mediana (años) & 5{,}0 & 41{,}8 & 56{,}8 & 63{,}6 \\
+Proporción de egresos neonatales & 0{,}0\% & 2{,}9\% & 0{,}461\% & 0{,}0\% \\
+Edad mediana (años) & 4{,}9 & 41{,}8 & 56{,}8 & 63{,}5 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -333,51 +465,51 @@ no recibió nombres ni categorías funcionales durante la construcción de la
 partición.
 
 \begin{itemize}
-    \item \textbf{Clúster $C0$ ($n=3$): Hospitales Pediátricos.} Concentra
+    \item \textbf{Grupo $C0$ ($n=3$): Hospitales Pediátricos.} Concentra
     prácticamente la totalidad de sus egresos en población pediátrica
-    ($95{,}4\%$) y registra una edad mediana de ingreso de $5{,}0$ años, con
+    ($95{,}4\%$) y registra una edad mediana de ingreso de $4{,}9$ años, con
     actividad geriátrica y obstétrica nula. El peso medio GRD ($1{,}202$) y la
-    severidad media ($1{,}949$) reflejan la complejidad de las especialidades
+    severidad media ($1{,}956$) reflejan la complejidad de las especialidades
     infantiles. Está integrado por el Hospital Clínico de Niños Dr.\ Roberto del
     Río, el Hospital de Niños Dr.\ Luis Calvo Mackenna y el Hospital Dr.\
     Exequiel González Cortés.
 
-    \item \textbf{Clúster $C3$ ($n=3$): grupo de especialización clínica
+    \item \textbf{Grupo $C3$ ($n=3$): grupo de especialización clínica
     heterogénea.} Registra el peso medio GRD más alto entre los cuatro perfiles
-    (mediana $1{,}874$), la mayor edad mediana de la red ($63{,}6$ años), una
-    estancia media de $8{,}7$ días y actividad obstétrica, pediátrica y CMA
-    nula. Integra al Instituto Nacional de Enfermedades Respiratorias y Cirugía
+    (mediana $1{,}874$), la mayor edad mediana de la red ($63{,}5$ años), la
+    estancia media más prolongada ($9{,}5$ días) y actividad obstétrica,
+    pediátrica y CMA prácticamente nula. Integra al Instituto Nacional de Enfermedades Respiratorias y Cirugía
     Torácica (INER), al Instituto de Neurocirugía Dr.\ Alfonso Asenjo y al
     Hospital Dr.\ Eduardo Pereira Ramírez de Valparaíso. Los dos primeros son
     establecimientos especializados, mientras que el tercero es un hospital
     general. Los coeficientes Silhouette individuales son $0{,}270$ para INER,
-    $0{,}053$ para el Instituto de Neurocirugía y $-0{,}173$ para el Hospital
+    $0{,}034$ para el Instituto de Neurocirugía y $-0{,}170$ para el Hospital
     Eduardo Pereira. Este último también cumple los tres criterios de atipicidad
     combinados (Sección~\ref{sec:res-outliers-combinados}), por lo que su
     asignación a $C3$ debe interpretarse como ambigua. En consecuencia, la
     etiqueta describe un patrón de especialización clínica del grupo, sin
     atribuir carácter monográfico al conjunto de sus tres establecimientos.
 
-    \item \textbf{Clúster $C2$ ($n=5$): grupo de carga clínica heterogénea.}
-    Comparte con $C3$ una estancia media prolongada ($8{,}7$ días) y una
-    población de mayor edad (edad mediana $56{,}8$ años; $37{,}2\%$ de egresos
-    geriátricos), pero su peso medio GRD ($0{,}943$) es cercano al del núcleo
-    generalista. Destaca por una mediana de comorbilidades superior a la del
-    núcleo ($5{,}52$ frente a $4{,}45$) y por una tasa de CMA heterogénea, cuya
-    mediana es $34{,}8\%$. Está integrado por el HUAP Dr.\ Alejandro del Río,
+    \item \textbf{Grupo $C2$ ($n=5$): grupo de carga clínica heterogénea.}
+    Comparte con $C3$ una estancia media prolongada ($8{,}7$ días, frente a
+    $9{,}5$ en $C3$) y una población de mayor edad (edad mediana $56{,}8$ años;
+    $37{,}2\%$ de egresos geriátricos), pero su peso medio GRD ($0{,}945$) es
+    cercano al del núcleo generalista. Destaca por una mediana de comorbilidades
+    superior a la del núcleo ($5{,}52$ frente a $4{,}48$) y por una tasa de CMA
+    heterogénea, cuya mediana es $34{,}9\%$. Está integrado por el HUAP Dr.\ Alejandro del Río,
     el Hospital Del Salvador, el Hospital Dr.\ Abraham Godoy de Lautaro, el
     Hospital Intercultural de Nueva Imperial y el Hospital de Pitrufquén.
 
     El grupo reúne hospitales de escala y localización distintas. Por ejemplo,
     el HUAP presenta una tasa de CMA de $0{,}1\%$, coherente con su función de
     urgencia y trauma de alta complejidad, mientras que el Hospital Dr.\ Abraham
-    Godoy alcanza $41{,}6\%$. Esta heterogeneidad hace preferible mantener la
+    Godoy alcanza $41{,}8\%$. Esta heterogeneidad hace preferible mantener la
     denominación descriptiva $C2$, sin imponer una etiqueta funcional breve que
     simplifique en exceso a sus cinco integrantes.
 
-    \item \textbf{Clúster $C1$ ($n=54$): Núcleo Generalista.} Es el grupo
+    \item \textbf{Grupo $C1$ ($n=54$): Núcleo Generalista.} Es el grupo
     mayoritario de hospitales generales de la red pública. Presenta una mediana
-    de 13.124 egresos anuales, estancia media de $6{,}8$ días, peso medio GRD de $0{,}947$ y una composición asistencial mixta, con $14{,}2\%$ de egresos pediátricos, $25{,}6\%$ de egresos geriátricos, $20{,}0\%$ de ingresos obstétricos y una proporción de egresos neonatales de $2{,}8\%$. La diversidad y el equilibrio relativo de su actividad
+    de 13.124 egresos anuales, estancia media de $6{,}9$ días, peso medio GRD de $0{,}947$ y una composición asistencial mixta, con $14{,}2\%$ de egresos pediátricos, $25{,}5\%$ de egresos geriátricos, $20{,}0\%$ de ingresos obstétricos y una proporción de egresos neonatales de $2{,}9\%$. La diversidad y el equilibrio relativo de su actividad
     permiten describirlo como el Núcleo Generalista de la red.
 \end{itemize}
 
@@ -385,12 +517,11 @@ La proyección bidimensional mediante componentes principales de la
 Figura~\ref{fig:pca-nivel1} ilustra la disposición de los hospitales en las dos
 primeras componentes principales para las soluciones $K=2$, $K=3$ y $K=4$. Esta
 proyección facilita examinar visualmente la separación de los establecimientos
-especializados respecto del núcleo generalista, pero no constituye una prueba
-adicional de validez del clustering.
+especializados respecto del núcleo generalista.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{img/pca_particiones_nivel1.png}
+\includegraphics[width=\textwidth]{img/pca_particiones_nivel1.pdf}
 \caption{Proyecciones PCA de la matriz institucional para las soluciones Ward con $K=2$, $K=3$ y $K=4$.}
 \label{fig:pca-nivel1}
 \end{figure}
@@ -399,8 +530,8 @@ adicional de validez del clustering.
 \section{Subtipología exploratoria del bloque generalista (nivel 2)}
 \label{sec:nivel2}
 
-Dado que el clúster $C1$ concentra 54 de los 65 hospitales
-($83{,}1\%$ del sistema), se aplicó un segundo nivel de clustering sobre este
+Dado que el grupo $C1$ concentra 54 de los 65 hospitales
+($83{,}1\%$ del sistema), se aplicó un segundo nivel de agrupamiento sobre este
 subconjunto, de acuerdo con el diseño descrito en la
 Sección~\ref{sec:nivel2-metodo}. Al operar sobre un subconjunto de hospitales,
 esta subdivisión tiene un carácter exploratorio: su propósito no es establecer
@@ -412,13 +543,13 @@ La búsqueda de configuraciones para
 $K_{sub}\in\{2,3,\ldots,10\}$ se presenta en la
 Tabla~\ref{tab:metricas-nivel2}. Además de las métricas internas, se reportan
 los tamaños de grupo, la cantidad de grupos unitarios y el número de
-subclústeres con al menos cuatro hospitales.
+subgrupos con al menos cuatro hospitales.
 
 \begin{table}[htbp]
 \centering
-\caption{Búsqueda de subclústeres Ward en el núcleo generalista (Nivel~2, $n=54$).}
+\caption{Búsqueda de subgrupos Ward en el núcleo generalista (Nivel~2, $n=54$).}
 \label{tab:metricas-nivel2}
-
+\small
 \begin{tabular}{c c c c c c l}
 \toprule
 \textbf{$K_{sub}$} & \textbf{Silhouette} & \textbf{Davies--Bouldin} & \textbf{Unitarios} & \textbf{Pares} & \textbf{$n\geq4$} & \textbf{Tamaños} \\
@@ -460,13 +591,17 @@ $9$.
 
 La solución con dos grupos tiene el mayor Silhouette del barrido, pero su ARI
 mediano de 0,526 sigue lejos de la estabilidad del Nivel~1 (ARI mediano
-0,958). La solución de nueve grupos tampoco reproduce una tipología robusta:
+0,917). La solución de nueve grupos tampoco reproduce una tipología robusta:
 aunque su NMI es mayor, su ARI mediano es 0,559, y contiene dos subgrupos
-unitarios. En consecuencia, el Nivel~2 se limita en el cuerpo del texto a una
-separación exploratoria amplia en dos bloques de 40 y 14 hospitales, por lo que no se
-sostienen nueve perfiles funcionales generalizables. La asignación de nueve
-subgrupos y sus perfiles descriptivos se conserva en el Anexo como material
-suplementario.
+unitarios. La división en dos bloques de 40 y 14 hospitales tampoco se
+sostiene: su ARI mediano (0,526) es menor que el de la solución de nueve
+grupos y su percentil 2,5 (0,022) es el más bajo de las tres soluciones
+evaluadas, y en el Nivel~1 el grupo de 14 hospitales que aparece
+con $K=5$ rara vez se reproduce (Jaccard $0{,}413$,
+Tabla~\ref{tab:estabilidad-por-k}). En consecuencia, con estos datos el núcleo
+generalista no muestra una estructura interna reproducible, y no se sostienen
+subtipos funcionales dentro de él. La asignación de nueve subgrupos y sus
+perfiles descriptivos se conserva en el Anexo como material suplementario.
 
 Los casos $S1$ (Hospital Clínico San Borja--Arriarán) y $S8$ (Hospital Dr. Gustavo
 Fricke) de la solución suplementaria son observaciones unitarias alejadas del
@@ -476,7 +611,7 @@ inferencias ni para etiquetar categorías hospitalarias.
 \section{Estabilidad de la partición mediante submuestreo}
 \label{sec:res-estabilidad}
 
-Siguiendo el procedimiento descrito en la Sección~\ref{sec:bootstrap}, se ejecutaron 100 iteraciones de submuestreo sin reposición. En cada réplica se seleccionó el $80\,\%$ de los 65 hospitales ($n_{\text{sub}}=52$), se recalculó el preprocesamiento y se aplicó clustering jerárquico Ward con $K=4$. La Tabla~\ref{tab:estabilidad-global} presenta los intervalos percentilares empíricos (percentiles 2{,}5 y 97{,}5) del coeficiente Silhouette de cada submuestra y de la concordancia entre su partición y la asignación original, medida mediante ARI y NMI.
+Siguiendo el procedimiento descrito en la Sección~\ref{sec:bootstrap}, se ejecutaron 100 iteraciones de submuestreo sin reposición. En cada réplica se seleccionó el $80\,\%$ de los 65 hospitales ($n_{\text{sub}}=52$), se recalculó el preprocesamiento y se aplicó agrupamiento jerárquico Ward con $K=4$. La Tabla~\ref{tab:estabilidad-global} presenta los intervalos percentilares empíricos (percentiles 2{,}5 y 97{,}5) del coeficiente Silhouette de cada submuestra y de la concordancia entre su partición y la asignación original, medida mediante ARI y NMI.
 
 \begin{table}[htbp]
 \centering
@@ -487,47 +622,49 @@ Siguiendo el procedimiento descrito en la Sección~\ref{sec:bootstrap}, se ejecu
 \textbf{Métrica} & \textbf{Mediana} & \textbf{Percentil 2,5} &
 \textbf{Percentil 97,5} \\
 \midrule
-Silhouette & 0,395 & 0,225 & 0,460 \\
-ARI vs. partición original & 0,958 & 0,514 & 1,000 \\
-NMI vs. partición original & 0,917 & 0,656 & 1,000 \\
+Silhouette & 0,392 & 0,247 & 0,508 \\
+ARI vs. partición original & 0,917 & 0,588 & 1,000 \\
+NMI vs. partición original & 0,890 & 0,655 & 1,000 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-La mediana del Silhouette en las submuestras ($0{,}395$) es cercana al valor obtenido para la partición completa de 65 hospitales ($0{,}401$). Por tanto, la estructura de cohesión y separación observada en la solución principal se reproduce habitualmente al retirar una fracción de los establecimientos. No obstante, el intervalo percentilar $[0{,}225;\,0{,}460]$ muestra que la calidad interna de la partición varía entre réplicas. Algunas submuestras
-producen agrupamientos menos compactos que la solución calculada sobre el conjunto completo.
+La mediana del Silhouette en las submuestras ($0{,}392$) es cercana al valor obtenido para la partición completa de 65 hospitales ($0{,}398$). Por tanto, la estructura de cohesión y separación observada en la solución principal se reproduce habitualmente al retirar una fracción de los establecimientos. No obstante, el intervalo percentilar $[0{,}247;\,0{,}508]$ muestra que la calidad interna de la partición varía entre réplicas: algunas submuestras
+producen agrupamientos menos compactos que la solución calculada sobre el conjunto completo y otras, más compactos.
 
-La concordancia con la partición original es alta en la réplica típica, pues las medianas de ARI y NMI alcanzan $0{,}958$ y $0{,}917$, respectivamente. Sin embargo, los percentiles inferiores de ambas métricas (ARI $=0{,}514$ y NMI $=0{,}656$) indican que existen submuestras en las que la composición de los grupos se modifica en mayor medida. En consecuencia, los resultados respaldan una estructura global generalmente reproducible, pero no implican que la pertenencia de todos los hospitales a su clúster se conserve con la misma consistencia en cada submuestra.
+La concordancia con la partición original es alta en la réplica típica, pues las medianas de ARI y NMI alcanzan $0{,}917$ y $0{,}890$, respectivamente. Sin embargo, los percentiles inferiores de ambas métricas (ARI $=0{,}588$ y NMI $=0{,}655$) indican que existen submuestras en las que la composición de los grupos se modifica en mayor medida. En consecuencia, los resultados respaldan una estructura global generalmente reproducible, pero no implican que la pertenencia de todos los hospitales a su grupo se conserve con la misma consistencia en cada submuestra.
 
-Para localizar esta variabilidad, la Tabla~\ref{tab:estabilidad-grupo} desagrega la estabilidad por clúster mediante dos indicadores. La estabilidad individual promedio corresponde a la coasignación media de cada hospital con los demás integrantes de su clúster original, condicionada a las réplicas en que ambos hospitales fueron seleccionados. El índice de Jaccard promedio cuantifica el solapamiento entre los integrantes originales de cada clúster presentes en una submuestra y el grupo de dicha réplica con el que presentan mayor coincidencia.
+Para localizar esta variabilidad, la Tabla~\ref{tab:estabilidad-grupo} desagrega la estabilidad por grupo mediante dos indicadores. La estabilidad individual promedio corresponde a la coasignación media de cada hospital con los demás integrantes de su grupo original, condicionada a las réplicas en que ambos hospitales fueron seleccionados. El índice de Jaccard promedio cuantifica el solapamiento entre los integrantes originales de cada grupo presentes en una submuestra y el grupo de dicha réplica con el que presentan mayor coincidencia.
 
 \begin{table}[htbp]
 \centering
-\caption{Estabilidad de la partición desagregada por clúster del Nivel 1 (100 submuestras).}
+\caption{Estabilidad de la partición desagregada por grupo del Nivel 1 (100 submuestras).}
 \label{tab:estabilidad-grupo}
-\begin{tabular}{l c c c}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c >{\centering\arraybackslash}p{3cm} >{\centering\arraybackslash}p{2.5cm}}
 \toprule
-\textbf{Clúster} & \textbf{$n$} &
+\textbf{Grupo} & \textbf{$n$} &
 \textbf{Estabilidad individual (media)} &
 \textbf{Jaccard promedio} \\
 \midrule
 $C0$ (pediátricos) & 3 & 1,000 & 1,000 \\
-$C1$ (núcleo generalista) & 54 & 0,946 & 0,967 \\
-$C2$ (perfil de carga clínica) & 5 & 0,967 & 0,791 \\
-$C3$ (perfil monográfico) & 3 & 0,911 & 0,904 \\
+$C1$ (núcleo generalista) & 54 & 0,943 & 0,966 \\
+$C2$ (carga clínica heterogénea) & 5 & 0,959 & 0,750 \\
+$C3$ (especialización clínica heterogénea) & 3 & 0,885 & 0,890 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-El clúster pediátrico $C0$ presenta coasignación y solapamiento perfectos en las 100 réplicas, lo que es consistente con su perfil clínico claramente diferenciado respecto del resto de la red. El núcleo generalista $C1$, que reúne 54 hospitales, también muestra una elevada estabilidad conjunta: su Jaccard promedio es $0{,}967$ y su estabilidad individual media alcanza $0{,}946$. Así, la mayor parte de los hospitales generalistas conserva su relación de proximidad con los demás integrantes del núcleo al modificar la muestra de análisis.
+El grupo pediátrico $C0$ presenta coasignación y solapamiento perfectos en las 100 réplicas, lo que es consistente con su perfil clínico claramente diferenciado respecto del resto de la red. El núcleo generalista $C1$, que reúne 54 hospitales, también muestra una elevada estabilidad conjunta: su Jaccard promedio es $0{,}966$ y su estabilidad individual media alcanza $0{,}943$. Así, la mayor parte de los hospitales generalistas conserva su relación de proximidad con los demás integrantes del núcleo al modificar la muestra de análisis.
 
-El clúster $C2$ registra la mayor estabilidad individual promedio entre los grupos no pediátricos ($0{,}967$), aunque su Jaccard promedio es el menor de la partición ($0{,}791$). Esto señala que sus hospitales tienden a mantener una alta coasignación con sus pares originales cuando son seleccionados, pero que la composición completa del grupo es más sensible a la omisión de algunos establecimientos en las submuestras. Esta sensibilidad es coherente con el tamaño reducido del clúster ($n=5$), pues la exclusión de uno o más de sus integrantes altera proporcionalmente su composición en mayor medida que en el núcleo generalista.
+El grupo $C2$ registra la mayor estabilidad individual promedio entre los grupos no pediátricos ($0{,}959$), aunque su Jaccard promedio es el menor de la partición ($0{,}750$). Esto señala que sus hospitales tienden a mantener una alta coasignación con sus pares originales cuando son seleccionados, pero que la composición completa del grupo es más sensible a la omisión de algunos establecimientos en las submuestras. Esta sensibilidad es coherente con el tamaño reducido del grupo ($n=5$), pues la exclusión de uno o más de sus integrantes altera proporcionalmente su composición en mayor medida que en el núcleo generalista.
 
-Por su parte, el clúster monográfico $C3$ presenta estabilidad individual media de $0{,}911$ y un Jaccard promedio de $0{,}904$. Ambos valores son inferiores a los observados en $C0$ y $C1$, pero no permiten caracterizar a $C3$ como un grupo inestable, pues en la mayoría de
-las réplicas sus tres hospitales conservan una asociación reconocible. En conjunto, el submuestreo muestra que la partición de Nivel~1 es predominantemente reproducible, aunque la estabilidad de los grupos pequeños y la asignación de algunos establecimientos específicos dependen en mayor medida de la composición de la muestra analizada. Estos resultados constituyen evidencia de sensibilidad interna del procedimiento y deben interpretarse junto con los análisis descriptivos, de sensibilidad temporal y de detección de observaciones atípicas presentados en las secciones precedentes.
+Por su parte, el grupo de especialización clínica heterogénea $C3$ presenta estabilidad individual media de $0{,}885$ y un Jaccard promedio de $0{,}890$. Ambos valores son inferiores a los observados en $C0$ y $C1$, pero no permiten caracterizar a $C3$ como un grupo inestable, pues en la mayoría de
+las réplicas sus tres hospitales conservan una asociación reconocible.
+
+Respecto del primer criterio de la hipótesis de trabajo (Sección~\ref{sec:hipotesis}), los cuatro grupos superan el umbral de 0,60 bajo el cual \citet{Hennig2007} considera que un grupo no es confiable, de modo que el criterio no se contradice. Tres grupos superan además el valor de 0,75 que ese autor asocia a un grupo estable ($C0$, $C1$ y $C3$), mientras que $C2$ queda aproximadamente en ese umbral ($0{,}750$, redondeado). Por ello, $C2$ se interpreta como un patrón presente en los datos cuya composición exacta es la menos segura de la partición. En conjunto, el submuestreo muestra que la partición de Nivel~1 es predominantemente reproducible, aunque la estabilidad de los grupos pequeños y la asignación de algunos establecimientos específicos dependen en mayor medida de la composición de la muestra analizada. Estos resultados constituyen evidencia de sensibilidad interna del procedimiento y deben interpretarse junto con los análisis descriptivos, de sensibilidad temporal y de detección de observaciones atípicas presentados en las secciones precedentes.
 
 
-\section{Validación estadística por variable}
+\section{Caracterización descriptiva por variable}
 \label{sec:res-validacion}
 
 Siguiendo el procedimiento descrito en la Sección~\ref{sec:validacion-grupos},
@@ -542,27 +679,28 @@ entre grupos.
 Entre las variables evaluadas se incluye \texttt{peso\_medio\_cma}, que se
 reporta de forma descriptiva y se incorpora a esta caracterización posterior al
 agrupamiento. Sin embargo, dicho indicador fue excluido de la matriz utilizada
-para construir los clústeres, debido a que no es comparable en establecimientos
+para construir los grupos, debido a que no es comparable en establecimientos
 sin actividad CMA, como se indicó en la Sección~\ref{sec:universo}.
 
-Estos resultados deben interpretarse como una caracterización posterior al
-agrupamiento. Dado que los clústeres se construyeron a partir de estas mismas
-variables, la significancia estadística no constituye una validación
-independiente de la partición. En cambio, permite identificar qué variables
+Estos resultados son una caracterización posterior al agrupamiento, hecha con
+las mismas variables que formaron los grupos (Sección~\ref{sec:conclusiones-alcances}). Permiten identificar qué variables
 presentan mayores diferencias entre los perfiles resultantes y ordenar su
 contribución descriptiva mediante $\varepsilon^2$.
 
 En el Nivel~1 (Tabla~\ref{tab:kruskal-nivel1}), 26 de las 28 variables
-discriminan significativamente entre los cuatro clústeres después del ajuste
-BH. Los mayores tamaños de efecto corresponden a \texttt{tasa\_partos}
+presentan $p_{\text{BH}}<0{,}05$ entre los cuatro grupos. Este conteo se usa
+como criterio descriptivo para ordenar variables y no como evidencia
+inferencial: dos grupos tienen solo tres hospitales, lo que vuelve aproximada
+la distribución asintótica en que se basa la prueba, y las variables
+participaron en la construcción de los grupos. Los mayores tamaños de efecto corresponden a \texttt{tasa\_partos}
 ($\varepsilon^2=0{,}395$), \texttt{edad\_mediana}
-($\varepsilon^2=0{,}377$) y \texttt{pct\_obstetrica\_ingreso}
+($\varepsilon^2=0{,}374$) y \texttt{pct\_obstetrica\_ingreso}
 ($\varepsilon^2=0{,}345$). Estos resultados son consistentes con la separación
 entre el perfil pediátrico, los establecimientos de mayor especialización y los
 hospitales generalistas, particularmente respecto de la composición etaria de
 los egresos y de la actividad gineco-obstétrica.
 
-Solo \texttt{cv\_estancia} y \texttt{pabellones\_promedio} no alcanzan significancia tras el ajuste BH. Esto indica que, bajo esta comparación y nivel de corrección, no se observa evidencia suficiente de diferencias sistemáticas entre los cuatro clústeres en la variabilidad relativa de la estancia ni en el número promedio de pabellones. No implica que estas variables sean idénticas entre grupos ni que carezcan de relevancia clínica individual.
+Solo \texttt{cv\_estancia} y \texttt{pabellones\_promedio} quedan sobre ese umbral, lo que indica que son las variables en que los cuatro grupos difieren menos. No implica que estas variables sean idénticas entre grupos ni que carezcan de relevancia clínica individual.
 
 \begin{table}[htbp]
 \centering
@@ -576,63 +714,72 @@ Solo \texttt{cv\_estancia} y \texttt{pabellones\_promedio} no alcanzan significa
 \textbf{Discrimina} \\
 \midrule
 tasa\_partos
-& 27,1 & $5{,}62 \times 10^{-6}$ & $1{,}34 \times 10^{-4}$ & 0,395 & Sí \\
+& 27,1 & $5{,}62 \times 10^{-6}$ & $1{,}45 \times 10^{-4}$ & 0,395 & Sí \\
 edad\_mediana
-& 26,0 & $9{,}58 \times 10^{-6}$ & $1{,}34 \times 10^{-4}$ & 0,377 & Sí \\
+& 25,8 & $1{,}04 \times 10^{-5}$ & $1{,}45 \times 10^{-4}$ & 0,374 & Sí \\
 pct\_obstetrica\_ingreso
 & 24,0 & $2{,}45 \times 10^{-5}$ & $2{,}29 \times 10^{-4}$ & 0,345 & Sí \\
 pct\_pediatrico
-& 22,9 & $4{,}16 \times 10^{-5}$ & $2{,}92 \times 10^{-4}$ & 0,327 & Sí \\
+& 23,0 & $4{,}08 \times 10^{-5}$ & $2{,}86 \times 10^{-4}$ & 0,328 & Sí \\
 pct\_femenino\_fertil
-& 22,1 & $6{,}31 \times 10^{-5}$ & $3{,}53 \times 10^{-4}$ & 0,313 & Sí \\
+& 22,3 & $5{,}59 \times 10^{-5}$ & $3{,}13 \times 10^{-4}$ & 0,317 & Sí \\
 tasa\_prematurez
 & 20,5 & $1{,}31 \times 10^{-4}$ & $6{,}13 \times 10^{-4}$ & 0,287 & Sí \\
 pct\_geriatrico
 & 20,2 & $1{,}56 \times 10^{-4}$ & $6{,}22 \times 10^{-4}$ & 0,282 & Sí \\
 severidad\_media
-& 19,4 & $2{,}31 \times 10^{-4}$ & $7{,}24 \times 10^{-4}$ & 0,268 & Sí \\
+& 19,3 & $2{,}41 \times 10^{-4}$ & $8{,}45 \times 10^{-4}$ & 0,267 & Sí \\
 mortalidad\_media
-& 19,3 & $2{,}33 \times 10^{-4}$ & $7{,}24 \times 10^{-4}$ & 0,268 & Sí \\
+& 18,9 & $2{,}81 \times 10^{-4}$ & $8{,}73 \times 10^{-4}$ & 0,261 & Sí \\
 pct\_alta\_domicilio
-& 17,1 & $6{,}64 \times 10^{-4}$ & $1{,}86 \times 10^{-3}$ & 0,232 & Sí \\
+& 17,7 & $5{,}08 \times 10^{-4}$ & $0{,}001$ & 0,241 & Sí \\
 pct\_urgencia
-& 16,8 & $7{,}83 \times 10^{-4}$ & $1{,}99 \times 10^{-3}$ & 0,226 & Sí \\
+& 17,7 & $5{,}09 \times 10^{-4}$ & $0{,}001$ & 0,241 & Sí \\
 estancia\_mediana
-& 16,3 & $9{,}79 \times 10^{-4}$ & $2{,}28 \times 10^{-3}$ & 0,218 & Sí \\
+& 14,8 & $0{,}002$ & $0{,}005$ & 0,193 & Sí \\
 egresos\_por\_anio
-& 14,1 & $0{,}003$ & $0{,}006$ & 0,182 & Sí \\
+& 14,3 & $0{,}003$ & $0{,}006$ & 0,185 & Sí \\
 peso\_medio\_grd
 & 13,6 & $0{,}004$ & $0{,}007$ & 0,173 & Sí \\
 pct\_programada
-& 13,4 & $0{,}004$ & $0{,}007$ & 0,170 & Sí \\
+& 13,1 & $0{,}004$ & $0{,}008$ & 0,166 & Sí \\
 pct\_alta\_fallecido
-& 13,3 & $0{,}004$ & $0{,}007$ & 0,169 & Sí \\
-estancia\_media
-& 13,1 & $0{,}004$ & $0{,}007$ & 0,166 & Sí \\
+& 13,0 & $0{,}005$ & $0{,}008$ & 0,163 & Sí \\
 comorbilidades\_promedio
-& 12,9 & $0{,}005$ & $0{,}007$ & 0,163 & Sí \\
-pct\_uso\_pabellon
-& 12,6 & $0{,}006$ & $0{,}008$ & 0,157 & Sí \\
-pct\_alta\_traslado
-& 12,4 & $0{,}006$ & $0{,}008$ & 0,154 & Sí \\
+& 12,9 & $0{,}005$ & $0{,}008$ & 0,163 & Sí \\
 peso\_medio\_cma
-& 12,4 & $0{,}006$ & $0{,}008$ & 0,153 & Sí \\
+& 12,4 & $0{,}006$ & $0{,}009$ & 0,153 & Sí \\
+estancia\_media
+& 12,3 & $0{,}007$ & $0{,}009$ & 0,152 & Sí \\
+pct\_alta\_traslado
+& 12,2 & $0{,}007$ & $0{,}009$ & 0,151 & Sí \\
+pct\_uso\_pabellon
+& 12,2 & $0{,}007$ & $0{,}009$ & 0,151 & Sí \\
 pct\_estancia\_larga
-& 11,8 & $0{,}008$ & $0{,}010$ & 0,144 & Sí \\
+& 11,7 & $0{,}008$ & $0{,}011$ & 0,143 & Sí \\
 pct\_origen\_referencia
-& 11,3 & $0{,}010$ & $0{,}012$ & 0,137 & Sí \\
+& 11,0 & $0{,}012$ & $0{,}015$ & 0,130 & Sí \\
 tasa\_cma
 & 10,7 & $0{,}014$ & $0{,}016$ & 0,126 & Sí \\
-entropia\_grd
-& 9,5 & $0{,}024$ & $0{,}026$ & 0,106 & Sí \\
 pct\_origen\_emergencia
-& 9,4 & $0{,}024$ & $0{,}026$ & 0,105 & Sí \\
+& 9,2 & $0{,}027$ & $0{,}031$ & 0,101 & Sí \\
+entropia\_grd
+& 8,9 & $0{,}031$ & $0{,}033$ & 0,097 & Sí \\
 cv\_estancia
-& 5,5 & $0{,}139$ & $0{,}144$ & 0,041 & No \\
+& 5,7 & $0{,}127$ & $0{,}132$ & 0,044 & No \\
 pabellones\_promedio
-& 4,8 & $0{,}188$ & $0{,}188$ & 0,029 & No \\
+& 4,6 & $0{,}204$ & $0{,}204$ & 0,026 & No \\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\normalsize\raggedright
+\textit{Nota.} Los valores $p$ se basan en la aproximación asintótica de
+Kruskal--Wallis, poco confiable con grupos de tres hospitales, y en variables
+que participaron en la construcción de los grupos. Se reportan como criterio
+descriptivo para ordenar variables y no como evidencia inferencial de
+diferencias entre grupos. La columna «Discrimina» indica $p_{\text{BH}}<0{,}05$.
+\end{minipage}
 \end{table}
 
 La circularidad asociada a esta caracterización se examinó mediante dos
@@ -640,7 +787,7 @@ nulas sobre el flujo completo descritas en la
 Sección~\ref{sec:permutacion-circularidad}. La primera permutó de forma
 independiente cada variable entre hospitales, preservando su distribución
 marginal y eliminando la estructura conjunta. En 500 repeticiones, la mediana
-del número de variables significativas fue 1, el percentil 95 fue 5 y el máximo
+del número de variables significativas fue 1, el percentil 95 fue 4 y el máximo
 fue 10. Ninguna réplica alcanzó las 26 variables observadas. Este resultado
 muestra que Ward no genera el patrón observado cuando se eliminan por completo
 las dependencias entre variables.
@@ -656,7 +803,7 @@ concluyente lo esperable de una geometría correlacionada sin una estructura de
 grupos explícita. La Tabla~\ref{tab:nulas-circularidad} resume los resultados de
 ambas nulas. Estas pruebas mantienen utilidad descriptiva para ordenar los
 atributos que difieren en la partición obtenida, pero no aportan validación
-independiente de los clústeres.
+independiente de los grupos.
 
 \begin{table}[htbp]
 \centering
@@ -666,7 +813,7 @@ independiente de los clústeres.
 \toprule
 \textbf{Nula} & \textbf{Mediana} & \textbf{P95} & \textbf{Máximo} & \textbf{$p_{\mathrm{emp}}$} \\
 \midrule
-Permutación independiente por columna & 1 & 5 & 10 & $<0{,}002$ \\
+Permutación independiente por columna & 1 & 4 & 10 & $<0{,}002$ \\
 Normal multivariada con covarianza preservada & 23 & 26 & 28 & 0,1198 \\
 \bottomrule
 \end{tabular}
@@ -679,41 +826,13 @@ entre la covarianza muestral simulada y la observada de 0,308.
 \end{minipage}
 \end{table}
 
-En el Nivel~2 (Tabla~\ref{tab:kruskal-nivel2}), el análisis se restringe a los 54 hospitales del núcleo generalista y compara los nueve subclústeres exploratorios ($S0$ a $S8$). De las 28 variables evaluadas, 24 presentan diferencias estadísticamente detectables entre subgrupos después del ajuste BH. Las seis con mayor tamaño de efecto corresponden a \texttt{peso\_medio\_grd}, \texttt{pct\_femenino\_fertil}, \texttt{pct\_obstetrica\_ingreso}, \texttt{entropia\_grd}, \texttt{pct\_estancia\_larga} y \texttt{tasa\_prematurez}.
+En el Nivel~2 no se aplicaron pruebas de hipótesis entre los nueve subgrupos exploratorios. Dos de ellos contienen un solo hospital, lo que impide la aproximación en que se basa Kruskal--Wallis, y todos se formaron con las mismas variables que se contrastarían. Además, la partición no es estable bajo submuestreo (ARI mediano $0{,}559$; Sección~\ref{sec:nivel2}). La asignación de los subgrupos se conserva en el Anexo como material descriptivo (Sección~\ref{anexo:nivel2-exploratorio}).
 
-En consecuencia, la subtipología exploratoria diferencia principalmente gradientes de complejidad clínica, composición de la casuística, permanencia hospitalaria y orientación obstétrica. Por tratarse de un segundo nivel exploratorio construido sobre el mismo conjunto de variables, los $p_{\text{BH}}$ no constituyen evidencia independiente de categorías externas o definitivas, de modo que su utilidad es descriptiva para ordenar los atributos que distinguen los perfiles obtenidos.
+Adicionalmente, se examinó la asociación entre la asignación de grupos y la pertenencia a Servicios de Salud mediante una prueba de chi-cuadrado de independencia. En el Nivel~1 se obtuvo $\chi^2=65{,}329$ ($\text{gl}=84$, $p=0{,}935$), mientras que en el Nivel~2 se obtuvo $\chi^2=206{,}944$ ($\text{gl}=224$, $p=0{,}787$). En ambos niveles no se detectó una asociación entre los grupos y el Servicio de Salud.
 
-\begin{table}[htbp]
-\centering
-\caption{Variables con mayor tamaño de efecto, Kruskal--Wallis con corrección BH, Nivel~2 ($K_{sub}=9$, $n=54$).}
-\label{tab:kruskal-nivel2}
-
-\begin{tabular}{l c c c c}
-\toprule
-\textbf{Variable} & \textbf{$H$} & \textbf{$p$-valor} & \textbf{$p_{\text{BH}}$} & \textbf{$\varepsilon^2$} \\
-\midrule
-peso\_medio\_grd & 41,897 & $1{,}4158 \times 10^{-6}$ & $3{,}9642 \times 10^{-5}$ & 0,75327 \\
-pct\_femenino\_fertil & 37,218 & $1{,}0493 \times 10^{-5}$ & 0,00014691 & 0,64929 \\
-pct\_obstetrica\_ingreso & 35,751 & $1{,}9505 \times 10^{-5}$ & 0,00016808 & 0,61668 \\
-entropia\_grd & 35,256 & $2{,}4011 \times 10^{-5}$ & 0,00016808 & 0,60570 \\
-pct\_estancia\_larga & 34,309 & $3{,}5715 \times 10^{-5}$ & 0,00019920 & 0,58464 \\
-tasa\_prematurez & 33,881 & $4{,}2686 \times 10^{-5}$ & 0,00019920 & 0,57514 \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{\textwidth}
-\normalsize\raggedright
-\textit{Nota.} Resultados ordenados de forma descendente por $\varepsilon^2$. La prueba caracteriza descriptivamente una partición exploratoria del Nivel~2 y no valida de forma independiente los subclústeres.
-\end{minipage}
-\end{table}
-
-La magnitud de los tamaños de efecto debe considerarse junto con la significancia. Las seis variables resumidas en la Tabla~\ref{tab:kruskal-nivel2} son las que muestran las diferencias relativas más intensas entre los subgrupos. Este ordenamiento, sin embargo, no implica que las fronteras entre ellos sean robustas o generalizables.
-
-Adicionalmente, se examinó la asociación entre la asignación de clústeres y la pertenencia a Servicios de Salud mediante una prueba de chi-cuadrado de independencia. En el Nivel~1 se obtuvo $\chi^2=65{,}329$ ($\text{gl}=84$, $p=0{,}935$), mientras que en el Nivel~2 se obtuvo $\chi^2=206{,}944$ ($\text{gl}=224$, $p=0{,}787$). En ambos niveles no se detectó una asociación estadísticamente significativa entre los clústeres y el Servicio de Salud.
-
-Estas tablas de contingencia son dispersas, pues relacionan un número reducido de hospitales con numerosas categorías territoriales y administrativas. En consecuencia, el V de Cramér sin corrección puede sobreestimar la
+Estas tablas de contingencia son dispersas, pues relacionan un número reducido de hospitales con numerosas categorías territoriales y administrativas, de modo que la mayoría de sus recuentos esperados es inferior a cinco y los valores $p$ del chi-cuadrado son solo aproximados. Por la misma razón, el V de Cramér sin corrección puede sobreestimar la
 asociación. Sus valores alcanzan $0{,}579$ en el Nivel~1 y $0{,}692$
-en el Nivel~2. Al aplicar la corrección de sesgo de \citet{Bergsma2013}, el V de Cramér es aproximadamente cero en ambos niveles. Por ello, bajo esta especificación no se observa una asociación apreciable entre los clústeres y los Servicios de Salud. Este resultado no permite descartar de forma concluyente toda influencia territorial o administrativa, pero no aporta evidencia de que la segmentación obtenida esté determinada por dicha pertenencia.
+en el Nivel~2. Al aplicar la corrección de sesgo de \citet{Bergsma2013}, el V de Cramér es aproximadamente cero en ambos niveles. Por ello, bajo esta especificación no se observa una asociación apreciable entre los grupos y los Servicios de Salud. Este resultado no permite descartar de forma concluyente toda influencia territorial o administrativa, pero no aporta evidencia de que la segmentación obtenida esté determinada por dicha pertenencia.
 
 \section{Comparación con la clasificación MINSAL}
 \label{sec:res-minsal}
@@ -726,11 +845,11 @@ presenta la distribución de los 65 hospitales entre ambas clasificaciones.
 
 \begin{table}[htbp]
 \centering
-\caption{Tabla de contingencia entre los clústeres del Nivel~1 y la clasificación administrativa MINSAL.}
+\caption{Tabla de contingencia entre los grupos del Nivel~1 y la clasificación administrativa MINSAL.}
 \label{tab:contingencia-minsal}
 \begin{tabular}{l c c c}
 \toprule
-\textbf{Clúster} & \textbf{Alta Complejidad} &
+\textbf{Grupo} & \textbf{Alta Complejidad} &
 \textbf{Mediana Complejidad} & \textbf{Total} \\
 \midrule
 $C0$ (pediátricos) & 3 & 0 & 3 \\
@@ -748,7 +867,7 @@ baja entre la clasificación administrativa y la segmentación funcional
 obtenida a partir de los egresos hospitalarios. Esta diferencia es consistente
 con que ambas clasificaciones organizan los establecimientos mediante criterios
 distintos. La clasificación MINSAL constituye una referencia administrativa,
-mientras que los clústeres de este estudio se construyen a partir de la
+mientras que los grupos de este estudio se construyen a partir de la
 producción, la complejidad clínica y la composición de la casuística observada
 en los egresos.
 
@@ -757,8 +876,7 @@ respecto de las categorías administrativas. Los tres hospitales pediátricos de
 $C0$ y los tres establecimientos del grupo de especialización clínica
 heterogénea $C3$ están clasificados por MINSAL como de Alta Complejidad. Esta
 coincidencia describe la ubicación administrativa de los perfiles más
-especializados identificados en el Nivel~1, sin constituir una validación externa
-de la partición.
+especializados identificados en el Nivel~1.
 
 El núcleo generalista $C1$ concentra 47 hospitales de Alta Complejidad y 7 de
 Mediana Complejidad. Por tanto, este perfil funcional reúne establecimientos
@@ -783,7 +901,7 @@ directamente sobre su homogeneidad interna. Para comparar la compactación de lo
 grupos, se siguió el procedimiento descrito en la
 Sección~\ref{sec:comparacion-homogeneidad}. El coeficiente Silhouette y la
 dispersión intragrupo normalizada (WSS/TSS) se calcularon sobre la misma matriz
-preprocesada de 35 variables empleada en el clustering. De forma
+preprocesada de 35 variables empleada en el agrupamiento. De forma
 complementaria, la dispersión robusta se resumió mediante la desviación absoluta
 mediana normalizada (MAD normalizado) sobre las 27 variables
 clínico-operativas directas.
@@ -802,8 +920,8 @@ menor MAD normalizado indican menor dispersión dentro de los grupos.
 \textbf{Silhouette} & \textbf{WSS/TSS} &
 \textbf{MAD norm.} \\
 \midrule
-Ward $K=4$ & 4 & 3, 54, 5, 3 & 0,401 & 0,475 & 0,895 \\
-MINSAL & 2 & 55, 10 & 0,070 & 0,944 & 0,999 \\
+Ward $K=4$ & 4 & 3, 54, 5, 3 & 0,398 & 0,479 & 0,900 \\
+MINSAL & 2 & 55, 10 & 0,070 & 0,942 & 0,991 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -828,8 +946,8 @@ Ambas particiones se evalúan sobre la misma matriz y con las mismas métricas.
 \textbf{Silhouette} & \textbf{WSS/TSS} &
 \textbf{MAD norm.} \\
 \midrule
-Ward $K=2$ & 2 & 3, 62 & 0,605 & 0,707 & 0,931 \\
-MINSAL & 2 & 55, 10 & 0,070 & 0,944 & 0,999 \\
+Ward $K=2$ & 2 & 3, 62 & 0,600 & 0,713 & 0,937 \\
+MINSAL & 2 & 55, 10 & 0,070 & 0,942 & 0,991 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -854,15 +972,15 @@ MINSAL. La Tabla~\ref{tab:permutacion-homogeneidad} resume los resultados.
 \textbf{Partición} & \textbf{WSS/TSS observado} &
 \textbf{$z$-score} & \textbf{$p$-valor empírico} \\
 \midrule
-Ward $K=4$ & 0,475 & $-20{,}97$ & $<0{,}001$ \\
-Ward $K=2$ & 0,707 & $-20{,}98$ & $<0{,}001$ \\
-MINSAL & 0,944 & $-4{,}68$ & 0,003 \\
+Ward $K=4$ & 0,479 & $-20{,}99$ & $<0{,}001$ \\
+Ward $K=2$ & 0,713 & $-20{,}61$ & $<0{,}001$ \\
+MINSAL & 0,942 & $-4{,}89$ & 0,003 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\textwidth}
 \normalsize\raggedright
-\textit{Nota metodológica.} La distribución nula de WSS/TSS para MINSAL es marcadamente asimétrica (sesgo positivo): la mayor parte de las 2.000 permutaciones produce dispersiones intragrupo elevadas, con una cola derecha extendida. Esta asimetría es esperable en particiones muy desbalanceadas (grupos de 55 y 10 hospitales), donde la asignación aleatoria rara vez genera subconjuntos tan compactos como los observados. El $z$-score de $-4{,}68$ se calcula respecto de la media y desviación estándar de la distribución nula y no presupone normalidad, mientras que el $p$-valor empírico de $0{,}003$ indica que aproximadamente 6 de las 2.000 reasignaciones alcanzaron una dispersión igual o menor que la observada (WSS/TSS $= 0{,}944$). Este resultado confirma que la clasificación MINSAL presenta una compactación estadísticamente superior a la esperable por azar bajo sus propios tamaños de grupo, aunque notoriamente menor que la de las soluciones Ward.
+\textit{Nota metodológica.} La distribución nula de WSS/TSS para MINSAL es marcadamente asimétrica (sesgo positivo): la mayor parte de las 2.000 permutaciones produce dispersiones intragrupo elevadas, con una cola derecha extendida. Esta asimetría es esperable en particiones muy desbalanceadas (grupos de 55 y 10 hospitales), donde la asignación aleatoria rara vez genera subconjuntos tan compactos como los observados. El $z$-score de $-4{,}89$ se calcula respecto de la media y desviación estándar de la distribución nula y no presupone normalidad, mientras que el $p$-valor empírico de $0{,}0025$ (redondeado a $0{,}003$ en la tabla) indica que 5 de las 2.000 reasignaciones alcanzaron una dispersión igual o menor que la observada (WSS/TSS $= 0{,}942$). Este resultado confirma que la clasificación MINSAL presenta una compactación estadísticamente superior a la esperable por azar bajo sus propios tamaños de grupo, aunque notoriamente menor que la de las soluciones Ward.
 \end{minipage}
 \end{table}
 
@@ -874,10 +992,8 @@ asignaciones aleatorias con sus mismos tamaños de grupo, aunque con una
 distancia menor respecto de su distribución nula.
 
 Estos resultados describen la compactación interna de las particiones sobre la
-matriz funcional completa. Sin embargo, Ward fue ajustado en ese mismo espacio,
-por lo que sus menores valores de dispersión no constituyen una prueba
-confirmatoria de mayor homogeneidad frente a MINSAL. La comparación se conserva
-como diagnóstico descriptivo y se complementa a continuación con una evaluación
+matriz funcional completa. Como Ward fue ajustado en ese mismo espacio, la
+comparación es descriptiva (Sección~\ref{sec:conclusiones-alcances}) y se complementa a continuación con una evaluación
 en bloques de variables no usados para construir las etiquetas Ward.
 
 \subsection{Validación cruzada por bloques de variables}
@@ -886,40 +1002,50 @@ en bloques de variables no usados para construir las etiquetas Ward.
 La Tabla~\ref{tab:homogeneidad-cruzada} evalúa cada partición en un bloque de
 variables distinto del que se utilizó para construir Ward. Al agrupar con las 27
 variables directas y evaluar sobre las 8 componentes de casuística, Ward $K=4$
-obtuvo WSS/TSS $=0{,}616$, frente a $0{,}956$ para MINSAL, con una diferencia
-MINSAL--Ward de $0{,}340$ (IC bootstrap 95\,\% $[0{,}176;0{,}540]$). En el
+obtuvo WSS/TSS $=0{,}651$, frente a $0{,}956$ para MINSAL, con una diferencia
+MINSAL--Ward de $0{,}304$ (IC bootstrap 95\,\% $[0{,}173;0{,}499]$). En el
 sentido inverso, al agrupar con componentes de casuística y evaluar sobre las
-variables directas, Ward $K=4$ obtuvo WSS/TSS $=0{,}533$, frente a $0{,}940$
-para MINSAL, con una diferencia de $0{,}407$ (IC 95\,\%
-$[0{,}198;0{,}616]$). En ambas direcciones, la partición de cuatro grupos
-conserva menor dispersión en el bloque retenido.
+variables directas, Ward $K=4$ obtuvo WSS/TSS $=0{,}469$, frente a $0{,}938$
+para MINSAL, con una diferencia de $0{,}470$ (IC 95\,\%
+$[0{,}233;0{,}637]$). En ambas direcciones, la partición de cuatro grupos
+conserva menor dispersión en el bloque no utilizado para agrupar.
+
+Respecto del segundo criterio de la hipótesis de trabajo
+(Sección~\ref{sec:hipotesis}), ambas razones WSS/TSS de Ward $K=4$ ($0{,}651$ y
+$0{,}469$) son inferiores a $0{,}953$, el valor esperado bajo una asignación
+aleatoria de los 65 hospitales en cuatro grupos de los mismos tamaños. El
+criterio, por tanto, no se contradice. Debe considerarse que estas particiones
+se construyen con un solo bloque de variables y no coinciden exactamente con la
+solución principal: sus tamaños son $[51,8,3,3]$ y $[54,7,3,1]$,
+respectivamente, de modo que el criterio evalúa el procedimiento de
+agrupamiento más que la partición adoptada.
 
 \begin{table}[htbp]
 \centering
 \caption{Validación cruzada de homogeneidad interna por bloques de variables (Ward $K=4$ y $K=2$ vs.~MINSAL).}
 \label{tab:homogeneidad-cruzada}
 
-\begin{tabular}{l c c c c}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c c >{\centering\arraybackslash}p{3.3cm}}
 \toprule
 \textbf{Bloque de agrupamiento} & \textbf{$K$ Ward} &
-\textbf{WSS/TSS Ward} & \textbf{WSS/TSS MINSAL} &
+\shortstack{\textbf{WSS/TSS}\\\textbf{Ward}} & \shortstack{\textbf{WSS/TSS}\\\textbf{MINSAL}} &
 \textbf{Diferencia (IC 95\,\%)} \\
 \midrule
-Directas $\rightarrow$ casuística & 4 & 0,616 & 0,956 &
-0,340 $[0,176;0,540]$ \\
-Casuística $\rightarrow$ directas & 4 & 0,533 & 0,940 &
-0,407 $[0,198;0,616]$ \\
+Directas $\rightarrow$ casuística & 4 & 0,651 & 0,956 &
+\shortstack{0,304\\$[0{,}173;\,0{,}499]$} \\
+Casuística $\rightarrow$ directas & 4 & 0,469 & 0,938 &
+\shortstack{0,470\\$[0{,}233;\,0{,}637]$} \\
 \addlinespace
-Directas $\rightarrow$ casuística & 2 & 0,850 & 0,956 &
-0,106 $[-0,057;0,262]$ \\
-Casuística $\rightarrow$ directas & 2 & 0,740 & 0,940 &
-0,200 $[-0,073;0,449]$ \\
+Directas $\rightarrow$ casuística & 2 & 0,846 & 0,956 &
+\shortstack{0,110\\$[-0{,}055;\,0{,}268]$} \\
+Casuística $\rightarrow$ directas & 2 & 0,678 & 0,938 &
+\shortstack{0,260\\$[-0{,}078;\,0{,}475]$} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \par\smallskip
 \begin{minipage}{\textwidth}
 \normalsize\raggedright
-\textit{Nota.} Ward se ajusta solo en el bloque de agrupamiento, ambas particiones se evalúan en el bloque retenido. La diferencia reportada es $\mathrm{WSS/TSS}_{\mathrm{MINSAL}}-\mathrm{WSS/TSS}_{\mathrm{Ward}}$; valores positivos favorecen menor dispersión para Ward. Los intervalos se obtuvieron mediante 5.000 remuestreos de los
+\textit{Nota.} Ward se ajusta solo en el bloque de agrupamiento, ambas particiones se evalúan en el bloque no utilizado para agrupar. La diferencia reportada es $\mathrm{WSS/TSS}_{\mathrm{MINSAL}}-\mathrm{WSS/TSS}_{\mathrm{Ward}}$; valores positivos favorecen menor dispersión para Ward. Los intervalos se obtuvieron mediante 5.000 remuestreos de los
 65 hospitales. La evaluación cruzada por bloques no es independiente en sentido
 temporal: ambos bloques derivan de los mismos establecimientos y período.
 \end{minipage}
@@ -931,7 +1057,7 @@ bootstrap incluyen cero en ambas direcciones. Por tanto, esta evaluación no
 entrega evidencia robusta de que Ward sea más homogéneo que MINSAL cuando se
 controla simultáneamente la reutilización del espacio de evaluación y el número
 de grupos. El resultado más acotado es que la solución Ward $K=4$ conserva una
-compactación mayor en bloques retenidos, aunque parte de esa diferencia puede
+compactación mayor en los bloques no utilizados para agrupar, aunque parte de esa diferencia puede
 asociarse a su mayor granularidad. En consecuencia, el estudio no establece una
 superioridad general de la clasificación funcional sobre la administrativa, aunque sí
 documenta que ambas organizan de manera distinta la actividad hospitalaria y que
@@ -953,9 +1079,11 @@ refuerza la conclusión acotada de que las etiquetas administrativas no capturan
 por sí solas una estructura compacta de actividad clínica y casuística.
 
 Los resultados también actualizan y matizan el hallazgo de \citet{Carlier2020},
-quienes identificaron a la categoría de mediana complejidad como la menos
-consistente entre años al intentar reproducir la clasificación administrativa
-mediante indicadores de producción. En la presente partición, siete de los diez
+quienes encontraron mayores dificultades para reproducir la categoría de
+mediana complejidad mediante los indicadores de producción seleccionados. Este
+resultado describe la correspondencia con la categoría administrativa, sin
+constituir una evaluación de estabilidad temporal equivalente al submuestreo
+realizado en esta tesis. En la presente partición, siete de los diez
 hospitales MINSAL de mediana complejidad se integran al núcleo generalista $C1$,
 junto con 47 hospitales de alta complejidad, los tres restantes se ubican en el
 grupo $C2$, que también contiene dos hospitales de alta complejidad. Esta
@@ -970,12 +1098,14 @@ vez, que los ejes de organización funcional dependen de la información incluid
 y del contexto de red. Ese trabajo identificó tres grupos principalmente
 asociados con tamaño, diversidad y movilidad de pacientes. En esta tesis, la
 solución de cuatro grupos distingue un núcleo generalista y perfiles pediátrico,
-monográfico y de carga clínica heterogénea. La composición
-demográfico-obstétrica aporta el $37{,}1\,\%$ de la distancia total, aunque la
-partición se conserva en gran medida al excluir ese bloque ($ARI=0{,}933$).
-Por tanto, la estructura chilena estudiada no se explica solo por la composición
-de la demanda, pero esta dimensión participa más explícitamente que en el diseño
-francés. La diferencia no contradice el antecedente internacional, ilustra que
+de especialización clínica heterogénea y de carga clínica heterogénea. La composición
+demográfico-obstétrica aporta el $36{,}3\,\%$ de la distancia total y, al
+excluir ese bloque, la partición se conserva solo parcialmente ($\text{ARI}=0{,}571$):
+los grupos pediátrico y de especialización clínica permanecen separados, pero seis hospitales
+del núcleo y tres del grupo $C2$ cambian de agrupación
+(Sección~\ref{sec:res-bloques}). Por tanto, la composición de la demanda
+participa de forma importante en la estructura chilena estudiada, y lo hace más
+explícitamente que en el diseño francés. La diferencia no contradice el antecedente internacional, ilustra que
 las tipologías obtenidas son sensibles a las variables disponibles y que no
 corresponde trasladar un número de grupos ni etiquetas funcionales entre redes
 sin una evaluación contextual.
@@ -984,9 +1114,7 @@ En conjunto, los tres antecedentes sitúan el aporte de esta investigación como
 actualización reproducible de la caracterización funcional de hospitales
 chilenos con datos GRD recientes. La evidencia respalda la utilidad descriptiva
 de complementar las categorías administrativas con información de producción y
-casuística, pero no valida una tipología universal ni justifica usar la
-partición Ward como criterio único para decisiones de financiamiento, desempeño
-o asignación de recursos.
+casuística, pero no valida una tipología universal.
 
 \subsection{Regresión LASSO: variables clínicas asociadas a la etiqueta MINSAL}
 \label{sec:res-lasso}
@@ -1001,7 +1129,7 @@ Complejidad $=1$ y Mediana Complejidad $=0$.
 El modelo utilizó 27 variables clínico-operativas directas sobre los 65
 hospitales, excluyendo las ocho componentes PCA de casuística y el indicador
 \texttt{peso\_medio\_cma}. Esta exclusión mantiene la consistencia con la
-matriz de clustering, pues \texttt{peso\_medio\_cma} no es comparable cuando un
+matriz de agrupamiento, pues \texttt{peso\_medio\_cma} no es comparable cuando un
 establecimiento no registra actividad CMA.
 
 La selección se evaluó mediante validación cruzada estratificada de cinco
@@ -1019,14 +1147,14 @@ muestra completa.
 \textbf{Variable} & \textbf{Frecuencia de selección} &
 \textbf{Coeficiente final} \\
 \midrule
-egresos\_por\_anio & 1,00 & 1,566 \\
-pct\_estancia\_larga & 1,00 & 0,267 \\
-pct\_alta\_traslado & 1,00 & $-0{,}567$ \\
-pct\_femenino\_fertil & 0,80 & $-0{,}382$ \\
-pct\_uso\_pabellon & 0,80 & 0,281 \\
-tasa\_prematurez & 0,60 & 0,040 \\
-cv\_estancia & 0,60 & 0,075 \\
-comorbilidades\_promedio & 0,60 & $-0{,}103$ \\
+egresos\_por\_anio & 1,00 & 1,533 \\
+pct\_estancia\_larga & 1,00 & 0,296 \\
+pct\_alta\_traslado & 1,00 & $-0{,}575$ \\
+pct\_femenino\_fertil & 0,80 & $-0{,}360$ \\
+pct\_uso\_pabellon & 0,80 & 0,255 \\
+cv\_estancia & 0,80 & 0,089 \\
+tasa\_prematurez & 0,60 & 0,090 \\
+peso\_medio\_grd & 0,60 & 0,000 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1046,11 +1174,16 @@ coeficientes describen asociaciones predictivas dentro de la muestra y no deben
 interpretarse como efectos causales ni como criterios utilizados directamente
 por MINSAL para asignar sus categorías.
 
-Nueve variables alcanzaron una frecuencia de selección igual o superior a
-$0{,}60$. Sin embargo, el procedimiento limita la selección a ocho variables,
-por lo que \texttt{peso\_medio\_grd}, también seleccionado en tres de los cinco
-pliegues, no fue retenido dentro del máximo establecido. Esta restricción evita
-incrementar el número de predictores en una muestra con solo 65 hospitales.
+Exactamente ocho variables alcanzaron una frecuencia de selección igual o
+superior a $0{,}60$, de modo que el tope de ocho predictores no excluyó ninguna
+variable estable. Dos casos requieren precisión. \texttt{peso\_medio\_grd} fue
+seleccionado en tres de los cinco pliegues, pero su coeficiente es nulo en el
+modelo final ajustado sobre la muestra completa. A la inversa,
+\texttt{comorbilidades\_promedio} tiene un coeficiente no nulo en ese modelo
+($-0{,}089$), pero solo fue seleccionada en dos pliegues, por lo que no se
+considera estable. Ambos casos muestran que, con 65 hospitales, la presencia de
+una variable en el modelo final y su estabilidad entre pliegues no siempre
+coinciden.
 
 El desempeño predictivo se evaluó fuera de muestra mediante la misma validación
 cruzada estratificada de cinco pliegues. La Tabla~\ref{tab:lasso-desempeno}
@@ -1105,24 +1238,24 @@ red hospitalaria.
 
 \label{sec:res-outliers}
 
-\subsection{Influencia de las marcas globales antes del clustering}
+\subsection{Influencia de las marcas globales antes del agrupamiento}
 \label{sec:res-outliers-preclustering}
 
 Como prueba de sensibilidad previa, Isolation Forest se ajustó globalmente
 sobre los 65 hospitales antes de construir Ward. Con contaminación $=10\,\%$
 marcó siete establecimientos. Al excluirlos temporalmente y re-estimar Ward
-$K=4$ sobre los 58 restantes, el Silhouette disminuyó de $0{,}401$ a $0{,}181$
+$K=4$ sobre los 58 restantes, el Silhouette disminuyó de $0{,}398$ a $0{,}203$
 y la concordancia con la partición base, restringida a los hospitales retenidos,
-fue baja ($ARI=0{,}265$; $NMI=0{,}506$). Al reasignar las siete marcas al
+fue baja ($\text{ARI}=0{,}293$; $\text{NMI}=0{,}521$). Al reasignar las siete marcas al
 centroide más próximo de la solución entrenada sin ellas, la concordancia sobre
-los 65 hospitales se mantuvo baja ($ARI=0{,}317$; $NMI=0{,}500$) y el
-Silhouette fue $0{,}154$.
+los 65 hospitales se mantuvo baja ($\text{ARI}=0{,}343$; $\text{NMI}=0{,}507$) y el
+Silhouette fue $0{,}170$.
 
 Las marcas incluyen dos hospitales pediátricos, los tres miembros del grupo
 $C3$ y dos hospitales de $C2$. Por tanto, la exclusión no elimina ruido aislado:
 retira perfiles especializados que participan en la estructura que el análisis
-pretende describir. La solución sin marcas fragmenta el núcleo en grupos de 16
-y 38 hospitales y produce un grupo unitario. En consecuencia, la partición
+pretende describir. La solución sin marcas fragmenta el núcleo en grupos de 14
+y 40 hospitales y produce un grupo unitario. En consecuencia, la partición
 principal conserva los 65 establecimientos. Isolation Forest se interpreta como
 una señal de influencia global y no como un criterio de eliminación automática, por lo que
 los criterios posteriores permiten caracterizar con mayor detalle los casos
@@ -1160,7 +1293,7 @@ Cuatro establecimientos fueron marcados en los cuatro niveles de contaminación 
 
 \label{sec:res-outliers-combinados}
 
-La detección combinó los tres criterios descritos en la Sección~\ref{sec:outliers-metodo}: Isolation Forest ajustado globalmente con contaminación $=10\,\%$, distancia al centroide del clúster normalizada mediante la MAD global y Silhouette individual negativo. Se consideraron como casos de detección concordante los hospitales que cumplieron al menos dos de estos criterios.
+La detección combinó los tres criterios descritos en la Sección~\ref{sec:outliers-metodo}: Isolation Forest ajustado globalmente con contaminación $=10\,\%$, distancia al centroide del grupo normalizada mediante la MAD global y Silhouette individual negativo. Se consideraron como casos de detección concordante los hospitales que cumplieron al menos dos de estos criterios.
 
 La Tabla~\ref{tab:outliers} presenta los nueve hospitales marcados por al menos un criterio. Tres de ellos cumplen dos o más criterios: el Hospital Dr.\ Eduardo Pereira Ramírez, el Instituto de Neurocirugía Dr.\ Alfonso Asenjo y el Hospital de Urgencia Asistencia Pública Dr.\ Alejandro del Río. Los seis establecimientos restantes fueron identificados por una sola medida, por lo que su señalamiento depende de ese criterio particular.
 
@@ -1177,20 +1310,20 @@ La Tabla~\ref{tab:outliers} presenta los nueve hospitales marcados por al menos 
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{p{5.4cm} c c p{5.3cm}}
 \toprule
-\textbf{Establecimiento} & \textbf{Clúster} & \textbf{$n$} & \textbf{Criterio(s)} \\
+\textbf{Establecimiento} & \textbf{Grupo} & \textbf{$n$} & \textbf{Criterio(s)} \\
 \midrule
 
 \textbf{Hospital Dr.\ Eduardo Pereira Ramírez}
 & $C3$ & 3 &
-\textbf{Isolation Forest; distancia al centroide ($z_{\mathrm{MAD}}=3{,}316$); Silhouette $=-0{,}173$} \\
+\textbf{Isolation Forest; distancia al centroide ($z_{\mathrm{MAD}}=3{,}204$); Silhouette $=-0{,}170$} \\
 
 \textbf{Instituto de Neurocirugía Dr.\ Alfonso Asenjo}
 & $C3$ & 3 &
-\textbf{Isolation Forest; distancia al centroide ($z_{\mathrm{MAD}}=3{,}905$)} \\
+\textbf{Isolation Forest; distancia al centroide ($z_{\mathrm{MAD}}=4{,}209$)} \\
 
 \textbf{Hospital de Urgencia Asistencia Pública Dr.\ Alejandro del Río}
 & $C2$ & 5 &
-\textbf{Isolation Forest; distancia al centroide ($z_{\mathrm{MAD}}=3{,}257$)} \\
+\textbf{Isolation Forest; distancia al centroide ($z_{\mathrm{MAD}}=3{,}196$)} \\
 
 Instituto Nacional de Enfermedades Respiratorias y Cirugía Torácica
 & $C3$ & 3 &
@@ -1210,17 +1343,17 @@ Isolation Forest \\
 
 Hospital Clínico San Borja-Arriarán
 & $C1$ & 54 &
-Distancia al centroide ($z_{\mathrm{MAD}}=3{,}281$) \\
+Distancia al centroide ($z_{\mathrm{MAD}}=3{,}368$) \\
 
 Hospital Dr.\ Gustavo Fricke
 & $C1$ & 54 &
-Distancia al centroide ($z_{\mathrm{MAD}}=3{,}232$) \\
+Distancia al centroide ($z_{\mathrm{MAD}}=3{,}521$) \\
 
 \bottomrule
 \end{tabular}
 \end{table}
 
-Isolation Forest se ajustó una sola vez sobre la totalidad de los 65 hospitales. Por tanto, sus marcas indican que un establecimiento resulta relativamente aislable respecto de la red completa en el espacio de 35 variables utilizado, y no que sea necesariamente atípico dentro de su propio clúster. En cambio, la distancia al centroide evalúa el alejamiento respecto del centroide del grupo asignado, aunque su estandarización se realizó mediante la dispersión global de las distancias. El Silhouette individual resume la coherencia relativa entre la asignación del hospital a su grupo y su proximidad a los demás grupos.
+Isolation Forest se ajustó una sola vez sobre la totalidad de los 65 hospitales. Por tanto, sus marcas indican que un establecimiento resulta relativamente aislable respecto de la red completa en el espacio de 35 variables utilizado, y no que sea necesariamente atípico dentro de su propio grupo. En cambio, la distancia al centroide evalúa el alejamiento respecto del centroide del grupo asignado, aunque su estandarización se realizó mediante la dispersión global de las distancias. El Silhouette individual resume la coherencia relativa entre la asignación del hospital a su grupo y su proximidad a los demás grupos.
 
 El Hospital Dr.\ Eduardo Pereira Ramírez es el único establecimiento que reúne los tres criterios y que, además, presenta Silhouette individual negativo. Esto indica que su perfil se aleja del centroide de $C3$, es identificado por Isolation Forest respecto de la red global y presenta una asignación menos coherente que la del resto de los hospitales según esta medida. El Instituto de Neurocirugía Dr.\ Alfonso Asenjo y el HUAP Dr.\ Alejandro del Río cumplen los criterios de Isolation Forest y distancia al centroide, pero mantienen valores positivos de Silhouette individual.
 
@@ -1230,11 +1363,11 @@ Finalmente, el Hospital Clínico San Borja-Arriarán y el Hospital Dr.\ Gustavo 
 
 En conjunto, este análisis identifica establecimientos cuya posición difiere de la observada en la mayor parte de la red o de su grupo asignado. Estas marcas se emplean como una caracterización descriptiva posterior al agrupamiento y no como un juicio sobre desempeño, calidad de atención, consistencia de los registros o pertinencia administrativa de cada establecimiento.
 
-La Figura~\ref{fig:outliers-pca} presenta una proyección bidimensional mediante PCA de los 65 establecimientos. Los círculos rojos identifican los nueve hospitales marcados por al menos uno de los criterios descritos previamente. Esta representación permite ubicar visualmente dichos establecimientos respecto de la partición Ward de Nivel~1, pero no constituye una validación independiente del agrupamiento, pues resume en dos componentes un espacio construido a partir de 35 variables.
+La Figura~\ref{fig:outliers-pca} presenta una proyección bidimensional mediante PCA de los 65 establecimientos. Los círculos rojos identifican los nueve hospitales marcados por al menos uno de los criterios descritos previamente. Esta representación permite ubicar visualmente dichos establecimientos respecto de la partición Ward de Nivel~1.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{img/atipicos_pca.png}
+\includegraphics[width=\textwidth]{img/atipicos_pca.pdf}
 \caption{Proyección PCA de los establecimientos, partición Ward $K=4$. Los círculos rojos indican hospitales atípicos.}
 \label{fig:outliers-pca}
 \end{figure}
@@ -1244,15 +1377,42 @@ La Figura~\ref{fig:outliers-pca} presenta una proyección bidimensional mediante
 
 \label{sec:sensibilidad-analisis}
 
-Antes de presentar los resultados, es necesario delimitar el alcance de estas comparaciones. Los algoritmos alternativos, las proyecciones bidimensionales y la solución Ward principal se construyen sobre la misma matriz de 35 variables y el mismo conjunto de 65 hospitales. Por ello, las comparaciones algorítmicas corresponden a un análisis de sensibilidad interna y no a una validación externa. Una validación externa requeriría contrastar la partición con hospitales, períodos o fuentes de información no utilizados en su construcción, lo que no se dispone en este estudio.
+Los algoritmos alternativos y la solución Ward principal se construyen sobre la misma matriz de 35 variables y los mismos 65 hospitales, por lo que estas comparaciones son un análisis de sensibilidad interna (Sección~\ref{sec:conclusiones-alcances}). La sensibilidad algorítmica se evalúa mediante MST-kNN, K-means y mezclas gaussianas, con índices cuantitativos de concordancia entre particiones.
 
-La proyección PCA presentada en la Sección~\ref{sec:res-outliers} tiene un propósito exploratorio y descriptivo. Permite observar una representación bidimensional de las mismas etiquetas Ward, pero no constituye un algoritmo alternativo de clustering ni evidencia independiente de la estabilidad de la partición. Por esta razón, la sensibilidad algorítmica se evalúa mediante MST-kNN, K-means y mezclas gaussianas, junto con índices cuantitativos de concordancia entre particiones.
+\subsection*{Exploración de la granularidad con algoritmos alternativos}
+
+Para examinar cuántos grupos sostiene la red, se contrastaron
+técnicas que fijan $k$ (K-means++, Ward y GMM, este último con criterio BIC)
+con técnicas que no lo fijan de antemano (HDBSCAN, KNN-graph con Leiden y
+MST-kNN~\citep{Villalobos2016}). En K-means++ y Ward, el Silhouette más alto
+se obtiene en $k = 2$, que separa tres hospitales del resto; en GMM, el BIC
+alcanza su mínimo en $k = 4$, aunque esa solución tiene un Silhouette de
+$0{,}146$. Las segundas no identifican subgrupos densos
+dentro del núcleo: HDBSCAN clasifica a los 65 hospitales como ruido en todas
+las configuraciones exploradas, Leiden con resolución $0{,}5$ entrega una
+única comunidad y, con resoluciones mayores, particiones con Silhouette cercano
+a cero o negativo, y MST-kNN fragmenta el núcleo en un bloque principal,
+grupos pequeños y hospitales unitarios. Esta evidencia es compatible con un
+núcleo numeroso de hospitales sin fronteras internas nítidas más un conjunto
+reducido de establecimientos que se distancian del resto, pero no constituye
+una convergencia de métodos hacia una misma partición.
+
+La solución Ward con $K=2$ obtiene las mejores métricas internas
+(Tabla~\ref{tab:metricas-nivel1}) y ofrece una descripción general de la red,
+aunque concentra 62 hospitales en un solo grupo. La elección descriptiva de
+$K=4$ y el costo de esa mayor granularidad se discuten en la
+Sección~\ref{sec:nivel1}. La exploración algorítmica no establece una tipología
+única ni valida la subdivisión del núcleo generalista. Con mayor granularidad,
+el Silhouette de Ward se sitúa entre $0{,}15$ y $0{,}22$ para
+$k\in\{5,\ldots,10\}$, y ni K-means++ ni GMM superan $0{,}21$
+para $k\in\{5,\ldots,8\}$. Estos resultados describen una pérdida
+de cohesión en las alternativas examinadas.
 
 \subsection*{Sensibilidad frente al algoritmo MST-kNN}
 
-Se aplicó el algoritmo MST-kNN~\citep{inostroza2008} sobre la misma matriz institucional utilizada por Ward, explorando valores de $k$ entre 3 y 8 en modo mutuo. En esta configuración, dos hospitales se consideran vecinos solo cuando la relación de vecindad es recíproca. El algoritmo no impone un número fijo de grupos y puede producir grupos unitarios o pares, por lo que sus resultados no son directamente equivalentes a una partición de cuatro clústeres.
+Se aplicó el algoritmo MST-kNN~\citep{inostroza2008} sobre la misma matriz institucional utilizada por Ward, explorando valores de $k$ entre 3 y 8 en modo mutuo. En esta configuración, dos hospitales se consideran vecinos solo cuando la relación de vecindad es recíproca. El algoritmo no impone un número fijo de grupos y puede producir grupos unitarios o pares, por lo que sus resultados no son directamente equivalentes a una partición de cuatro grupos.
 
-La Tabla~\ref{tab:mstknn-sensibilidad} presenta el comportamiento de la solución al variar $k$. A medida que aumenta el número de vecinos, disminuyen los grupos descubiertos y los grupos unitarios, mientras que el bloque de mayor tamaño aumenta desde 23 hospitales con $k=3$ hasta 38 con $k=8$. Esto muestra que la granularidad obtenida mediante MST-kNN depende de la definición de vecindad seleccionada.
+La Tabla~\ref{tab:mstknn-sensibilidad} presenta el comportamiento de la solución al variar $k$. A medida que aumenta el número de vecinos, disminuyen los grupos descubiertos y los grupos unitarios, mientras que el bloque de mayor tamaño aumenta desde 23 hospitales con $k=3$ hasta 39 con $k=8$. Esto muestra que la granularidad obtenida mediante MST-kNN depende de la definición de vecindad seleccionada.
 
 \begin{table}[htbp]
 \centering
@@ -1263,17 +1423,17 @@ La Tabla~\ref{tab:mstknn-sensibilidad} presenta el comportamiento de la solució
 \toprule
 \textbf{$k$} & \textbf{$K$ total} & \textbf{Grupos $n\geq3$} & \textbf{Pares} & \textbf{Unitarios} & \textbf{Tamaños de grupos $n\geq3$} \\
 \midrule
-3 & 26 & 5 & 6 & 15 & [23, 5, 4, 3, 3] \\
-4 & 25 & 5 & 6 & 14 & [23, 5, 5, 3, 3] \\
-5 & 22 & 5 & 7 & 10 & [25, 5, 5, 3, 3] \\
-6 & 21 & 5 & 6 & 10 & [27, 5, 5, 3, 3] \\
-7 & 17 & 5 & 5 & 7 & [34, 5, 3, 3, 3] \\
-8 & 14 & 5 & 4 & 5 & [38, 5, 3, 3, 3] \\
+3 & 26 & 5 & 7 & 14 & [23, 5, 3, 3, 3] \\
+4 & 23 & 5 & 5 & 13 & [24, 7, 5, 3, 3] \\
+5 & 21 & 5 & 4 & 12 & [27, 7, 5, 3, 3] \\
+6 & 20 & 5 & 4 & 11 & [28, 7, 5, 3, 3] \\
+7 & 16 & 5 & 3 & 8 & [37, 5, 3, 3, 3] \\
+8 & 15 & 5 & 2 & 8 & [39, 5, 3, 3, 3] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Entre las configuraciones exploradas, $k=8$ alcanza el mayor Silhouette interno ($0{,}075$), aunque mantiene 14 grupos, incluidos cinco grupos unitarios. Por otro lado, $k=6$ genera 21 grupos, cinco de ellos con al menos tres hospitales, seis pares y diez grupos unitarios. Ninguna de estas configuraciones reproduce una partición compacta de cuatro grupos comparable directamente con Ward. En consecuencia, MST-kNN se interpreta como una sensibilidad a una definición local de vecindad y no como un método destinado a seleccionar una solución alternativa única.
+Entre las configuraciones exploradas, $k=6$ alcanza el mayor Silhouette interno ($0{,}052$), con 20 grupos: cinco con al menos tres hospitales, cuatro pares y once grupos unitarios. En todas las configuraciones el Silhouette se mantiene entre $0{,}025$ y $0{,}052$. Ninguna de estas configuraciones reproduce una partición compacta de cuatro grupos comparable directamente con Ward. En consecuencia, MST-kNN se interpreta como una sensibilidad a una definición local de vecindad y no como un método destinado a seleccionar una solución alternativa única.
 
 El resultado principal del barrido es que el núcleo generalista no permanece como un bloque único al exigir vecindades mutuas locales. Dependiendo de $k$, este núcleo se divide en un grupo principal, grupos pequeños y hospitales unitarios. Esta diferencia es consistente con la naturaleza del método, que prioriza conexiones locales recíprocas y no minimiza la varianza intragrupo bajo el mismo criterio que Ward.
 
@@ -1303,17 +1463,17 @@ K-means ($K=4$) &
 1,000 \\
 
 GMM ($K=4$) &
-0,314 &
+0,310 &
 0,520 &
-0,546 &
-0,556 &
+0,473 &
+0,481 &
 0,909 \\
 
 MST-kNN ($k=6$, mutuo) &
-0,180 &
-0,429 &
-0,500 &
-0,500 &
+0,199 &
+0,445 &
+0,519 &
+0,519 &
 1,000 \\
 \bottomrule
 \end{tabular}%
@@ -1322,17 +1482,44 @@ MST-kNN ($k=6$, mutuo) &
 
 K-means presenta una concordancia alta con Ward, con $\text{ARI}=0{,}927$ y $\text{NMI}=0{,}851$. El bloque principal de K-means contiene 53 de los 54 hospitales del núcleo generalista Ward, y todos los hospitales especializados permanecen fuera de dicho bloque. Esta coincidencia es informativa, aunque debe interpretarse considerando que K-means y Ward comparten una preferencia por grupos compactos bajo distancia euclidiana. Por tanto, no constituyen mecanismos completamente independientes.
 
-GMM y MST-kNN muestran una concordancia menor con la partición completa. Para GMM, el ARI es $0{,}314$ y el NMI es $0{,}520$; para MST-kNN, el ARI es $0{,}180$ y el NMI es $0{,}429$. Estos resultados indican que ambos algoritmos reorganizan una parte relevante de la partición Ward, especialmente dentro del núcleo generalista. En efecto, el recall del núcleo generalista es $0{,}556$ para GMM y $0{,}500$ para MST-kNN.
+GMM y MST-kNN muestran una concordancia menor con la partición completa. Para GMM, el ARI es $0{,}310$ y el NMI es $0{,}520$; para MST-kNN, el ARI es $0{,}199$ y el NMI es $0{,}445$. Estos resultados indican que ambos algoritmos reorganizan una parte relevante de la partición Ward, especialmente dentro del núcleo generalista. En efecto, el recall del núcleo generalista es $0{,}481$ para GMM y $0{,}519$ para MST-kNN.
 
 La separación entre el núcleo generalista y los hospitales especializados presenta una persistencia mayor que la composición interna del núcleo. MST-kNN mantiene a todos los hospitales especializados fuera de su bloque principal, mientras que GMM mantiene fuera a $90{,}9\%$ de ellos. Esta evidencia no implica que los grupos especializados se reproduzcan de manera idéntica entre métodos, sino que su diferenciación respecto del bloque generalista tiende a conservarse mejor que las fronteras internas del núcleo.
 
 En conjunto, los resultados describen una sensibilidad algorítmica asimétrica. La distinción entre hospitales especializados y el núcleo generalista se mantiene en mayor medida bajo mecanismos alternativos, mientras que la asignación detallada de los hospitales que integran el núcleo generalista depende más del algoritmo utilizado.
 
+\subsection*{Sensibilidad a la ponderación de diagnósticos}
+\label{sec:sensibilidad-diagnostica}
+
+La sensibilidad se evaluó reconstruyendo la matriz completa y aplicando Ward
+con $K=4$ bajo las dos variantes definidas en la
+Sección~\ref{sec:pca-detalle}. La concordancia fue alta (ARI $=0{,}936$;
+NMI $=0{,}909$): los perfiles pediátrico y de especialización clínica se
+mantuvieron, y solo el Hospital San José de Parral pasó del grupo de carga
+clínica al núcleo generalista. La variante con diagnósticos secundarios es la
+que usa la solución principal y reproduce exactamente su partición
+(ARI $=1{,}000$). Su Silhouette en este análisis ($0{,}399$) difiere levemente
+del de la solución principal ($0{,}398$) porque aquí las componentes de
+casuística de ambas variantes se recalculan desde los vectores de proporciones
+intermedios, y no se toman de la matriz final. Con ese mismo procedimiento, la
+variante de solo diagnóstico principal obtuvo un Silhouette de $0{,}375$. Estos
+resultados
+muestran que la decisión de incorporar diagnósticos secundarios tiene una
+influencia acotada, pero no nula, sobre la frontera entre esos dos grupos. No
+constituyen una prueba de superioridad, debido a que ambas construcciones se evalúan en
+los mismos hospitales y período.
+
+Con ocho componentes, la variante con diagnósticos secundarios retiene el $72{,}3\,\%$ de la
+varianza de casuística frente al $71{,}8\,\%$ de la variante de solo diagnóstico principal. Esta
+diferencia se reporta como antecedente descriptivo y no como prueba de
+superioridad. El barrido del número de componentes y las cargas de la solución
+adoptada se presentan en la Sección~\ref{anexo:pca} del Anexo.
+
 \subsection*{Sensibilidad temporal: exclusión de los años de pandemia (2020--2021)}
 
 Siguiendo el procedimiento descrito en la Sección~\ref{sec:sensibilidad-temporal}, se reconstruyó la matriz institucional excluyendo los años 2020 y 2021, manteniendo el mismo universo de 65 hospitales. Posteriormente, se aplicó nuevamente Ward con $K=4$ y se comparó la partición obtenida con la solución construida sobre el período completo 2019--2024.
 
-La solución sin pandemia presenta un Silhouette de $0{,}356$ y tamaños de grupo $[3,51,2,9]$, frente al Silhouette de $0{,}400$ y los tamaños $[3,54,5,3]$ de la partición principal. La concordancia entre ambas soluciones alcanza $\text{ARI}=0{,}809$ y $\text{NMI}=0{,}750$, lo que indica una estabilidad importante, aunque no completa. La distribución de las reasignaciones se detalla en la Tabla~\ref{tab:contingencia-temporal}.
+La solución sin pandemia presenta un Silhouette de $0{,}333$ y tamaños de grupo $[3,51,8,3]$, frente al Silhouette de $0{,}398$ y los tamaños $[3,54,5,3]$ de la partición principal. La concordancia entre ambas soluciones alcanza $\text{ARI}=0{,}820$ y $\text{NMI}=0{,}810$, lo que indica una estabilidad importante, aunque no completa. La distribución de las reasignaciones se detalla en la Tabla~\ref{tab:contingencia-temporal}.
 
 \begin{table}[htbp]
 \centering
@@ -1340,29 +1527,36 @@ La solución sin pandemia presenta un Silhouette de $0{,}356$ y tamaños de grup
 \label{tab:contingencia-temporal}
 \begin{tabular}{c c c c c}
 \toprule
-\textbf{Original $\backslash$ Sin pandemia} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} \\
+\textbf{Original $\backslash$ Sin pandemia} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} \\
 \midrule
 \textbf{0} ($C0$) & 3 & 0 & 0 & 0 \\
-\textbf{1} ($C1$) & 0 & 51 & 0 & 3 \\
-\textbf{2} ($C2$) & 0 & 0 & 0 & 5 \\
-\textbf{3} ($C3$) & 0 & 0 & 2 & 1 \\
+\textbf{1} ($C1$) & 0 & 51 & 3 & 0 \\
+\textbf{2} ($C2$) & 0 & 0 & 5 & 0 \\
+\textbf{3} ($C3$) & 0 & 0 & 0 & 3 \\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\normalsize\raggedright
+\textit{Nota.} Las columnas A--D corresponden a los grupos de la solución sin
+pandemia, ordenados según su correspondencia con la partición principal; la
+numeración original de esos grupos es arbitraria.
+\end{minipage}
 \end{table}
 
-Los tres hospitales de $C0$ permanecen agrupados al excluir los años de pandemia. En el núcleo generalista, 51 de los 54 hospitales permanecen en el bloque principal de la solución temporal alternativa, mientras que tres se reasignan a otro grupo. Los cambios restantes se concentran en los grupos pequeños $C2$ y $C3$. Por tanto, la estructura global se conserva en términos generales, pero los límites entre los perfiles de menor tamaño son más sensibles a la ventana temporal considerada.
+Los tres hospitales de $C0$ y los tres de $C3$ permanecen agrupados al excluir los años de pandemia, y los cinco de $C2$ también se mantienen juntos. El único cambio es que tres hospitales del núcleo generalista se incorporan al grupo que contiene a $C2$, que pasa de cinco a ocho establecimientos. Por tanto, la estructura global se conserva, pero la frontera entre el núcleo generalista y el grupo de carga clínica heterogénea es sensible a la ventana temporal considerada.
 
-La sensibilidad temporal por variable se concentra especialmente en algunas componentes de casuística. Las componentes \texttt{dim\_07} y \texttt{dim\_08} presentan cambios relativos medianos de $124{,}7\%$ y $104{,}7\%$, respectivamente, mientras que \texttt{tasa\_partos} presenta un cambio relativo mediano de $41{,}0\%$. Estos resultados indican que las interpretaciones clínicas finas asociadas a componentes específicas del PCA son más sensibles a la exclusión de 2020--2021 que los perfiles funcionales globales.
+En el nivel de las variables, las 27 variables directas mantienen correlaciones de al menos $0{,}87$ entre ambos períodos; la de mayor cambio relativo mediano es \texttt{tasa\_partos} ($41{,}4\%$), aunque conserva el orden de los hospitales (correlación $0{,}999$). Las componentes de casuística se compararon después de alinear su signo y su orden (Sección~\ref{sec:sensibilidad-temporal}): las ocho conservan una correlación de al menos $0{,}78$ con su par del período completo, y las cuatro primeras superan $0{,}93$. Las componentes menores muestran mayor variación: \texttt{dim\_07} y \texttt{dim\_08} intercambian su posición en el PCA sin pandemia y presentan las correlaciones más bajas ($0{,}893$ y $0{,}777$). En consecuencia, la casuística resumida por el PCA se conserva en términos generales, pero la interpretación clínica individual de las componentes de menor varianza es menos estable frente a la exclusión de 2020--2021.
 
 Como contraste adicional, se ponderaron las ocho componentes por la raíz de su
 varianza explicada: \texttt{dim\_01} explica $22{,}8\%$ y \texttt{dim\_08}
-$3{,}4\%$. La ponderación mejoró las métricas internas (Silhouette de $0{,}401$
-a $0{,}446$; Davies--Bouldin de $0{,}990$ a $0{,}881$), pero reorganizó tres
-hospitales entre los dos grupos pequeños ($ARI=0{,}992$; $NMI=0{,}944$). Por
+$3{,}4\%$. La ponderación modificó marginalmente las métricas internas (Silhouette
+de $0{,}398$ a $0{,}402$; Davies--Bouldin de $0{,}994$ a $0{,}980$) y trasladó un
+hospital del núcleo generalista al grupo $C2$ ($\text{ARI}=0{,}936$; $\text{NMI}=0{,}909$). Por
 ello se mantiene la ponderación uniforme de la solución canónica y el resultado
-ponderado se interpreta como evidencia de sensibilidad: la estructura global
-persiste, pero las fronteras finas entre perfiles especializados dependen del
-peso asignado a la casuística.
+ponderado se interpreta como evidencia de sensibilidad acotada: la estructura
+global persiste, pero la frontera entre el núcleo y el grupo de carga clínica
+heterogénea depende en parte del peso asignado a la casuística.
 
 Los 65 hospitales del universo final poseen cobertura completa para los seis años del período analizado. En consecuencia, no se compararon hospitales con cobertura temporal completa e incompleta dentro de esta muestra, ya que dicha heterogeneidad fue removida previamente por el criterio de elegibilidad descrito en la Sección~\ref{sec:elegibilidad}.
 
@@ -1370,7 +1564,7 @@ Los 65 hospitales del universo final poseen cobertura completa para los seis añ
 
 Siguiendo el procedimiento descrito en la Sección~\ref{sec:sensibilidad-composicional}, se reconstruyó la representación de casuística aplicando una transformación CLR a los vectores composicionales antes del PCA. Esta alternativa considera explícitamente que las proporciones de capítulos diagnósticos, procedimientos y GRD forman composiciones sujetas a la restricción de suma constante.
 
-La partición obtenida mediante CLR+PCA reproduce exactamente la asignación Ward principal: $\text{ARI}=1{,}000$, $\text{NMI}=1{,}000$ y cero hospitales cambian de clúster. Los tamaños de los grupos se mantienen en $[3,54,5,3]$, como confirma la Tabla~\ref{tab:contingencia-clr}.
+La partición obtenida mediante CLR+PCA reproduce exactamente la asignación Ward principal: $\text{ARI}=1{,}000$, $\text{NMI}=1{,}000$ y cero hospitales cambian de grupo. Los tamaños de los grupos se mantienen en $[3,54,5,3]$, como confirma la Tabla~\ref{tab:contingencia-clr}.
 
 \begin{table}[htbp]
 \centering
@@ -1388,20 +1582,91 @@ La partición obtenida mediante CLR+PCA reproduce exactamente la asignación War
 \end{tabular}
 \end{table}
 
-La solución CLR+PCA presenta un Silhouette de $0{,}438$, frente a $0{,}400$ con la representación convencional. Además, las ocho componentes principales explican $76{,}9\%$ de la varianza en la representación CLR, frente a $72{,}3\%$ con PCA convencional. Estas diferencias muestran que la transformación CLR mejora la representación de la casuística bajo estos indicadores, pero no modifica la identidad de los cuatro perfiles obtenidos.
+La solución CLR+PCA presenta un Silhouette de $0{,}437$, frente a $0{,}398$ con la representación convencional. Además, las ocho componentes principales explican $76{,}9\%$ de la varianza en la representación CLR, frente a $72{,}3\%$ con PCA convencional. Estas diferencias muestran que la transformación CLR mejora la representación de la casuística bajo estos indicadores, pero no modifica la identidad de los cuatro perfiles obtenidos.
 
 Por tanto, la posible clausura de las proporciones no altera la partición principal en este conjunto de datos. Este resultado respalda la estabilidad de los perfiles funcionales frente a una alternativa composicionalmente adecuada, aunque no convierte la solución en una validación externa.
 
 \subsection*{Sensibilidad al criterio de elegibilidad de hospitales}
 
-Como análisis adicional, se eliminó el requisito de cobertura temporal completa y se reconstruyó la matriz sobre 72 hospitales. Al restringir la comparación a los 65 hospitales compartidos con el análisis principal, la concordancia alcanza $\text{ARI}=0{,}936$ y $\text{NMI}=0{,}909$. La solución ampliada presenta tamaños $[3,53,12,4]$ y un Silhouette de $0{,}347$.
+Como análisis adicional, se eliminó el requisito de cobertura temporal completa y se reconstruyó la matriz sobre 72 hospitales. Al restringir la comparación a los 65 hospitales compartidos con el análisis principal, la concordancia alcanza $\text{ARI}=0{,}936$ y $\text{NMI}=0{,}909$. La solución ampliada presenta tamaños $[3,53,12,4]$ y un Silhouette de $0{,}346$.
 
-La disminución de cohesión respecto de la solución principal ($0{,}400$) y la concentración de seis de los siete hospitales con cobertura parcial en un mismo grupo sugieren que la inclusión de establecimientos con series temporales incompletas introduce perfiles institucionales menos comparables con el resto de la muestra. El criterio de elegibilidad se mantiene, por tanto, como una decisión para asegurar comparabilidad temporal, sin atribuirle la creación artificial de la estructura principal.
+La disminución de cohesión respecto de la solución principal ($0{,}398$) y la concentración de seis de los siete hospitales con cobertura parcial en un mismo grupo sugieren que la inclusión de establecimientos con series temporales incompletas introduce perfiles institucionales menos comparables con el resto de la muestra. El criterio de elegibilidad se mantiene, por tanto, como una decisión para asegurar comparabilidad temporal, sin atribuirle la creación artificial de la estructura principal.
 
 \subsection*{Síntesis de los análisis de sensibilidad}
 
-Los resultados de sensibilidad muestran patrones diferenciados según el tipo de perturbación aplicada. La transformación CLR conserva exactamente la partición principal, mientras que la exclusión de 2020--2021 reduce la concordancia a $\text{ARI}=0{,}809$ y reorganiza principalmente los grupos de menor tamaño. La ampliación del universo a 72 hospitales mantiene una concordancia alta con la solución principal, aunque reduce la cohesión interna y concentra los establecimientos con cobertura incompleta.
+Los resultados de sensibilidad muestran patrones diferenciados según el tipo de perturbación aplicada. La transformación CLR conserva exactamente la partición principal, mientras que la exclusión de 2020--2021 reduce la concordancia a $\text{ARI}=0{,}820$ y desplaza tres hospitales del núcleo generalista hacia el grupo $C2$. La ampliación del universo a 72 hospitales mantiene una concordancia alta con la solución principal, aunque reduce la cohesión interna y concentra los establecimientos con cobertura incompleta.
 
 Frente al cambio de algoritmo, la evidencia es asimétrica. K-means presenta una concordancia elevada con Ward, mientras que GMM y MST-kNN reorganizan de forma más importante la partición completa. Sin embargo, ambos métodos tienden a conservar, en distinta magnitud, la separación entre el bloque generalista y los establecimientos especializados. En consecuencia, los perfiles especializados muestran mayor persistencia frente a cambios metodológicos que la composición detallada del núcleo generalista.
 
-Finalmente, la sensibilidad temporal afecta especialmente algunas componentes de casuística y la proporción de egresos neonatales. Por ello, la interpretación de los perfiles funcionales globales cuenta con mayor respaldo que una lectura exhaustiva de las componentes específicas del PCA o de diferencias clínicas finas entre los grupos.
+Finalmente, la sensibilidad temporal afecta sobre todo a las componentes de casuística de menor varianza, que cambian de posición en el PCA y presentan las correlaciones más bajas entre períodos. Por ello, la interpretación de los perfiles funcionales globales cuenta con mayor respaldo que una lectura exhaustiva de las componentes específicas del PCA o de diferencias clínicas finas entre los grupos.
+
+\section{Síntesis de resultados por objetivo}
+\label{sec:sintesis-objetivos}
+
+La Tabla~\ref{tab:sintesis-objetivos} resume, para cada objetivo específico, el
+resultado central, la evidencia que lo respalda y el límite que condiciona su
+interpretación. Se incluyen las sensibilidades que modifican conclusiones
+principales, de modo que su efecto quede visible junto al resultado que matizan.
+
+{
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.2cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{4cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{3.6cm}@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{4cm}@{}}
+\caption{Síntesis de resultados por objetivo específico.}
+\label{tab:sintesis-objetivos} \\
+\toprule
+\textbf{Objetivo} & \textbf{Resultado central} & \textbf{Evidencia} &
+\textbf{Límite} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} -- continuación} \\
+\toprule
+\textbf{Objetivo} & \textbf{Resultado central} & \textbf{Evidencia} &
+\textbf{Límite} \\
+\midrule
+\endhead
+1. Matriz institucional &
+Matriz de $65 \times 35$: 27 indicadores directos y 8 componentes de casuística. &
+5.756.850 egresos de los 65 hospitales elegibles; 72,3\,\% de varianza de
+casuística retenida. &
+Depende de la calidad de la codificación administrativa. \\
+\addlinespace
+2. Segmentación funcional &
+Cuatro perfiles: pediátrico ($n=3$), núcleo generalista ($n=54$), carga clínica
+heterogénea ($n=5$) y especialización clínica heterogénea ($n=3$). &
+$C2$ y $C3$ difieren en ingreso por urgencia frente a programado y en peso
+medio GRD (Tabla~\ref{tab:c2-c3}). &
+Decisión descriptiva: $K=2$ obtiene mejores métricas internas. \\
+\addlinespace
+3. Estabilidad &
+La estructura global se reproduce bajo submuestreo. &
+ARI mediano $0{,}917$; Jaccard $\geq 0{,}750$ en los cuatro grupos. &
+$C2$ queda aproximadamente en el umbral de estabilidad ($0{,}750$, redondeado), se disuelve al excluir
+el bloque demográfico-obstétrico y recibe tres hospitales del núcleo al
+excluir 2020--2021. \\
+\addlinespace
+4. Caracterización &
+Los perfiles se distinguen sobre todo por composición etaria y actividad
+gineco-obstétrica. &
+Mayores $\varepsilon^2$ en \texttt{tasa\_partos}, \texttt{edad\_mediana} e
+ingresos obstétricos. &
+Las pruebas por variable son descriptivas y no aportan evidencia concluyente
+frente a la nula que preserva la covarianza ($p_{\mathrm{emp}}=0{,}1198$). \\
+\addlinespace
+5. Atípicos &
+Nueve hospitales marcados por al menos un criterio; tres por dos o más. &
+Isolation Forest, distancia al centroide y Silhouette individual
+(Tabla~\ref{tab:outliers}). &
+Las marcas dependen del parámetro de contaminación y no indican errores ni
+desempeño. \\
+\addlinespace
+6. Contraste con MINSAL &
+Baja concordancia: ambas clasificaciones asignan de forma distinta a los
+hospitales. &
+ARI $=0{,}112$; menor dispersión de Ward $K=4$ en bloques no utilizados para
+agrupar. &
+Con $K=2$ los intervalos de las diferencias incluyen el cero. No se establece
+superioridad al igualar el número de grupos. \\
+\bottomrule
+\end{longtable}
+}
