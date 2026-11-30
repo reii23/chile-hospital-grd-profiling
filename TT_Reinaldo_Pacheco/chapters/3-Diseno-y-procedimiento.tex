@@ -1117,10 +1117,11 @@ Estas métricas describen el costo de cada alternativa en términos de cohesión
 separación, pero no fijan $k$ por sí solas. La comparación numérica y la interpretación de las alternativas se presentan
 en la Sección~\ref{sec:nivel1}.
 
-Por ello, la elección de $k$ sigue un criterio descriptivo explícito:
-se adopta el menor $k$ cuyos grupos difieran en variables clínico-operativas
-interpretables, examinadas en su escala original, sin subdividir el núcleo
-generalista. La subdivisión de ese núcleo se reserva para el análisis
+Por ello, la elección de $k$ sigue un criterio descriptivo explícito, aplicado
+sobre el dendrograma de Ward: se avanza de un corte al siguiente mientras cada
+nueva división separe grupos que difieran en variables clínico-operativas
+interpretables, examinadas en su escala original, y se detiene antes de la
+primera división que subdivida el núcleo generalista. La subdivisión de ese núcleo se reserva para el análisis
 exploratorio de Nivel~2 (Sección~\ref{sec:nivel2-metodo}). Las tres métricas se
 reportan para todas las alternativas, de modo que el costo de la elección quede
 visible, y el $k$ adoptado no se califica como ``número óptimo de grupos''.
