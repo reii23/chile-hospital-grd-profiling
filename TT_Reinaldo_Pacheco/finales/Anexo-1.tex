@@ -553,6 +553,41 @@ los anteriores mediante \texttt{build\_extended\_grd.py}. Con esa excepción, 15
 de los 21 scripts se ejecutan directamente sobre una copia del repositorio, mientras que los
 seis restantes recorren los egresos individuales y requieren la descarga previa.
 
+La Tabla~\ref{tab:anexo-insumos} identifica los seis archivos utilizados. Se
+descargaron del tablero «Propuesta Tablero GRD» que el MINSAL publica en
+Tableau Public~\citep{TableauGRD} antes del 28 de julio de 2026, fecha en que se
+generó el archivo consolidado. Como cada archivo corresponde a una extracción
+publicada en una fecha determinada, una descarga posterior podría contener
+otros registros; la suma SHA-256 permite comprobar si un archivo es idéntico al
+utilizado. El archivo consolidado \texttt{grd\_filtrado.parquet} tiene la suma
+\texttt{\footnotesize 2af1fe9d1cec22b0\allowbreak{}7586f3549b3a5a6e\allowbreak{}bcf4873f2ad1d734\allowbreak{}916f6524dcd5dd09}.
+Al compararlo año por año con los seis archivos, coinciden el número de
+registros, los egresos por hospital y la suma de pesos relativos, salvo los 21
+registros inválidos de 2019 eliminados en la limpieza
+(Sección~\ref{sec:estandarizacion}).
+
+\begin{table}[htbp]
+\centering
+\caption{Archivos GRD utilizados como insumo.}
+\label{tab:anexo-insumos}
+\small
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{4.4cm} r >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Año} & \textbf{Archivo} & \textbf{Registros} & \textbf{SHA-256} \\
+\midrule
+2019 & \texttt{GRD\_PUBLICO\_2019.txt} & 1.151.475 & \texttt{\footnotesize 0737c1e13f7efee5\allowbreak{}5e7db87a396f2635\allowbreak{}fe0ba1724976e3fe\allowbreak{}1be4404b8f117c99} \\
+2020 & \texttt{GRD\_PUBLICO\_2020.txt} & 781.912 & \texttt{\footnotesize 890c2e2e02c48888\allowbreak{}ec948adf817942d0\allowbreak{}4f561ba342fba205\allowbreak{}8f18840195979fea} \\
+2021 & \texttt{GRD\_PUBLICO\_2021.txt} & 816.909 & \texttt{\footnotesize 254c5a76fd6fb6f9\allowbreak{}363aaebedf9390b5\allowbreak{}4e4413b97a71b997\allowbreak{}ae04eabd19fc9216} \\
+2022 & \texttt{GRD\_PUBLICO\_\allowbreak{}EXTERNO\_2022.txt} & 932.840 & \texttt{\footnotesize 1289c5458aa66725\allowbreak{}571f8d11fb87fc36\allowbreak{}d3d137ac41b6b543\allowbreak{}23433a27b2418618} \\
+2023 & \texttt{GRD\_PUBLICO\_2023.txt} & 1.039.587 & \texttt{\footnotesize b1485e2e046608cb\allowbreak{}dc679eef082277c5\allowbreak{}97263e3ee4dcfb0c\allowbreak{}f0fa0b53283b178e} \\
+2024 & \texttt{GRD\_PUBLICO\_2024.txt} & 1.085.813 & \texttt{\footnotesize 0c8b7949bd793c2d\allowbreak{}de092c1d8c1222f8\allowbreak{}8cc178e38a10b40a\allowbreak{}5dc7193c77155a6f} \\
+\midrule
+\textbf{Total} & & \textbf{5.808.536} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
 El código se publica bajo licencia MIT, de modo que puede reutilizarse,
 modificarse e integrarse en trabajos posteriores conservando la atribución de
 autoría. Esta licencia cubre únicamente el código: los egresos GRD, las
@@ -638,10 +673,11 @@ Regresión & 5 & Matriz de 65 hospitales y 35 variables; ocho componentes de cas
 \toprule
 \textbf{Elemento} & \textbf{Disponibilidad} \\
 \midrule
-Insumos & Egresos GRD 2019--2024 en el Tablero GRD del MINSAL (descarga pública); tablas maestras CIE-10, CIE-9-MC y de establecimientos, y Base de Establecimientos del DEIS, incluidas en \texttt{insumos/} \\
+Insumos & Egresos GRD 2019--2024 descargados del Tablero GRD del MINSAL, identificados por nombre, registros y suma SHA-256 (Tabla~\ref{tab:anexo-insumos}); tablas maestras CIE-10, CIE-9-MC y de establecimientos, y Base de Establecimientos del DEIS, incluidas en \texttt{insumos/} \\
 Artefactos intermedios & Matriz institucional, componentes de casuística y tablas de resultados versionadas en \texttt{data/processed/} y \texttt{reports/tables/} \\
 Versiones de dependencias & Versiones exactas en \texttt{requirements.txt} y \texttt{requirements-dev.txt}; Python 3.11 o 3.12 \\
 Parámetros & Tabla~\ref{tab:anexo-parametros} y semilla \texttt{RANDOM\_STATE = 42} fijada en el código \\
+Versión del código & Etiqueta \texttt{resultados-memoria} del repositorio (commit \texttt{0888b4c}), con la que se generaron las tablas de resultados \\
 Procedimiento de ejecución & Secuencia de \textit{scripts} descrita en \texttt{README.md}: consolidación, matriz, partición y análisis \\
 Verificación & 62 pruebas automatizadas, incluidas cinco de regresión sobre las cifras reportadas (Tabla~\ref{tab:pruebas}) \\
 Condiciones de acceso & Código bajo licencia MIT; los datos se rigen por las condiciones de sus titulares (MINSAL y DEIS) \\
