@@ -67,16 +67,17 @@ Jaccard medio de al menos 0,60 bajo submuestreo: $C0$, $C1$ y $C3$ superan
 lo que lo sitúa como el
 grupo de composición menos segura. En el segundo, las razones WSS/TSS en los
 bloques no utilizados para agrupar ($0{,}651$ y $0{,}469$) son inferiores al
-valor esperado por azar ($0{,}953$). Como ambas referencias se fijaron con los
-resultados ya conocidos, este contraste es interpretativo y no confirmatorio.
+valor esperado por azar ($0{,}953$). Como la hipótesis se formuló después del
+análisis exploratorio, este contraste es descriptivo y no confirmatorio
+(Sección~\ref{sec:conclusiones-alcances}).
 
 Respecto de la pregunta de investigación, los resultados permiten identificar
 agrupamientos empíricos que pueden interpretarse como perfiles funcionales
 exploratorios, sujetos a las limitaciones de la muestra y de la fuente de datos.
 La solución Ward con $K=4$, aplicada sobre una matriz de $65 \times 35$
 variables, distingue tres hospitales pediátricos, un núcleo generalista de 54
-establecimientos, un grupo de cinco hospitales con carga clínica y estancia
-prolongada, y tres establecimientos de especialización clínica heterogénea.
+establecimientos, un grupo de cinco hospitales de carga clínica
+heterogénea, y tres establecimientos de especialización clínica heterogénea.
 Estos agrupamientos se reproducen en la réplica típica del submuestreo (ARI
 mediano de $0{,}917$), aunque el grupo de carga clínica es el menos estable.
 La elección de cuatro grupos es una decisión descriptiva: la solución $K=2$
@@ -94,6 +95,7 @@ distinta a los hospitales, pero esta divergencia no indica cuál es correcta ni
 demuestra por sí sola que midan dimensiones distintas de la red.
 
 \section{Alcances y limitaciones}
+\label{sec:conclusiones-alcances}
 
 Los perfiles describen actividad clínica registrada, no calidad, desempeño ni
 eficiencia. El estudio no incorporó costos, camas, equipamiento, dotación de
@@ -113,6 +115,19 @@ que las etiquetas asignadas representan adecuadamente las funciones efectivas
 de los establecimientos; esas etiquetas son, por tanto, interpretaciones
 derivadas de los indicadores.
 
+Tres advertencias se aplican a los análisis de los Capítulos~3 y~4 y se
+enuncian aquí una sola vez. Primero, las diferencias entre grupos en las
+variables usadas para agruparlos, el dendrograma y las proyecciones PCA en dos
+dimensiones describen la partición, pero no la validan de forma independiente,
+porque se construyen con la misma información que la formó. Segundo, las
+comparaciones de compactación con la clasificación del MINSAL sobre la matriz
+completa son descriptivas, porque Ward se ajustó en ese mismo espacio, y no
+prueban que una clasificación sea superior a la otra. Tercero, los percentiles
+obtenidos por submuestreo describen la variación entre submuestras y no son
+intervalos de confianza poblacionales. Por último, la hipótesis de trabajo se formuló
+después del análisis exploratorio de los datos, por lo que su contraste es
+descriptivo y no confirmatorio.
+
 La matriz final integra 27 variables clínico-operativas directas y ocho
 componentes principales de casuística. Estas componentes condensan
 aproximadamente el $72{,}3\,\%$ de la varianza de las proporciones construidas a
@@ -128,8 +143,8 @@ demanda demográfica-obstétrica aportan el $36{,}3\,\%$ de la distancia total,
 por lo que constituyen el bloque individual de mayor influencia. Esta evidencia
 impide interpretar los perfiles como independientes de la composición de la
 demanda. Aunque la ponderación por bloques conserva exactamente la partición
-principal ($ARI=1{,}000$), la exclusión de esas siete variables reduce la
-concordancia a $ARI=0{,}571$ y divide parte del núcleo generalista y del grupo
+principal ($\text{ARI}=1{,}000$), la exclusión de esas siete variables reduce la
+concordancia a $\text{ARI}=0{,}571$ y divide parte del núcleo generalista y del grupo
 de carga clínica. Por tanto, la demografía y la actividad obstétrica contribuyen
 de manera material a la separación y constituyen una dependencia explícita de
 la tipología, no un componente secundario.
@@ -146,9 +161,10 @@ administrativos u operativos.
 La subdivisión exploratoria del núcleo generalista no alcanzó una estabilidad
 comparable a la de la partición principal: para $K_{sub}=9$, la mediana de ARI fue $0{,}559$ y la
 de NMI fue $0{,}774$, mientras que incluso la solución más compacta, $K_{sub}=2$, obtuvo un ARI
-mediano de $0{,}526$. Por ello, la tesis no sostiene nueve subtipos funcionales
-generalizables: presenta solo una separación exploratoria amplia en dos bloques
-y conserva el detalle de nueve grupos como material suplementario.
+mediano de $0{,}526$. Por ello, con estos datos el núcleo generalista no
+muestra una estructura interna reproducible: la tesis no sostiene subtipos
+funcionales dentro de él y conserva el detalle de nueve grupos solo como
+material suplementario.
 La transformación composicional CLR conservó exactamente la partición principal
 (ARI $=1{,}000$), con un Silhouette de $0{,}437$. En cambio, la exclusión de los
 años 2020--2021 produjo una concordancia menor
@@ -158,11 +174,11 @@ pequeños y la interpretación de componentes finas de casuística son sensibles
 período y a la representación utilizada.
 
 En el análisis descriptivo posterior al agrupamiento, realizado variable por
-variable, 26 de las 28 variables directas presentaron $p_{\text{BH}}<0{,}05$
+variable, 26 de las 28 variables descriptivas (las 27 directas de la matriz y
+\texttt{peso\_medio\_cma}, que no participa en el agrupamiento) presentaron $p_{\text{BH}}<0{,}05$
 entre los cuatro grupos de Nivel 1 en una prueba de Kruskal--Wallis usada con
-fines descriptivos, dado el tamaño reducido de los grupos pequeños. Este resultado permite caracterizar los perfiles obtenidos, pero no
-constituye una prueba independiente de la partición, porque las mismas variables
-participaron en su construcción. La permutación por columnas del flujo completo
+fines descriptivos, dado el tamaño reducido de los grupos pequeños. Este resultado caracteriza los perfiles, pero no los valida de forma
+independiente (Sección~\ref{sec:conclusiones-alcances}). La permutación por columnas del flujo completo
 muestra que 26 diferencias no se obtienen cuando se destruye toda dependencia
 entre variables. Sin embargo, una nula normal multivariada que preserva la
 covarianza observada alcanzó o superó ese valor en 59 de 500 réplicas
