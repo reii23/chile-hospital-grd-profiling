@@ -895,21 +895,21 @@ resultados del trabajo.
 Sobre la matriz concatenada de casuística, previa estandarización de las
 proporciones, se aplica PCA~\citep{Jolliffe2016}. Dado que el vector de capítulos CIE-10 admite dos
 construcciones, se evaluaron ambas variantes de forma independiente. La variante
-\emph{principal} considera únicamente el diagnóstico principal
+\emph{solo diagnóstico principal} considera únicamente el diagnóstico principal
 (\texttt{DIAGNOSTICO1}) de cada egreso, de modo que cada egreso aporta una
-unidad al capítulo de su causa de hospitalización. La variante \emph{ponderada}
+unidad al capítulo de su causa de hospitalización. La variante \emph{con diagnósticos secundarios}
 incorpora además los diagnósticos secundarios registrados, asignando peso
 $1{,}0$ al diagnóstico principal y $0{,}5$ a cada secundario, con el propósito
 de incorporar las comorbilidades registradas dando mayor peso individual
 al diagnóstico principal. La ponderación es, por tanto, por posición
 del diagnóstico dentro del episodio y no por el peso relativo del GRD asignado.
-En el pipeline se utilizó la variante ponderada porque incorpora
+En el pipeline se utilizó la variante con diagnósticos secundarios porque incorpora
 los diagnósticos secundarios disponibles para representar la carga clínica
 registrada. El diagnóstico principal recibe el doble de peso que cada
 secundario, aunque varios diagnósticos secundarios pueden sumar una contribución
 mayor que la del principal. La elección no se justifica por la
-diferencia aislada de varianza acumulada: con $K=8$, la variante ponderada
-retiene $72{,}3\,\%$ frente a $71{,}8\,\%$ de la variante principal, una
+diferencia aislada de varianza acumulada: con $K=8$, la variante con diagnósticos secundarios
+retiene $72{,}3\,\%$ frente a $71{,}8\,\%$ de la variante de solo diagnóstico principal, una
 diferencia pequeña que se reporta solo como antecedente descriptivo.
 
 La sensibilidad a la variante diagnóstica se evalúa reconstruyendo la matriz
@@ -1824,7 +1824,7 @@ Sobre la representación CLR se aplica PCA con el mismo número de componentes
 ($K=8$) y se reconstruye la matriz institucional completa, sustituyendo
 únicamente las componentes de casuística y dejando intactas las 27 variables
 directas. Como verificación adicional, la selección de la variante de capítulos
-(principal frente a ponderada) realizada en la Sección~\ref{sec:pca-detalle} con
+(solo diagnóstico principal frente a con diagnósticos secundarios) realizada en la Sección~\ref{sec:pca-detalle} con
 el criterio no circular de varianza explicada se repite sobre la representación
 CLR, para comprobar que esa decisión de diseño no depende de la geometría
 empleada.

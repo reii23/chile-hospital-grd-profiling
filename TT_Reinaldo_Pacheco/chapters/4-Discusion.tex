@@ -1503,19 +1503,25 @@ En conjunto, los resultados describen una sensibilidad algorítmica asimétrica.
 \label{sec:sensibilidad-diagnostica}
 
 La sensibilidad se evaluó reconstruyendo la matriz completa y aplicando Ward
-con $K=4$ bajo las variantes principal y ponderada definidas en la
+con $K=4$ bajo las dos variantes definidas en la
 Sección~\ref{sec:pca-detalle}. La concordancia fue alta (ARI $=0{,}936$;
 NMI $=0{,}909$): los perfiles pediátrico y de especialización clínica se
 mantuvieron, y solo el Hospital San José de Parral pasó del grupo de carga
-clínica al núcleo generalista. La variante ponderada obtuvo un Silhouette de
-$0{,}399$, frente a $0{,}375$ con la variante principal. Estos resultados
+clínica al núcleo generalista. La variante con diagnósticos secundarios es la
+que usa la solución principal y reproduce exactamente su partición
+(ARI $=1{,}000$). Su Silhouette en este análisis ($0{,}399$) difiere levemente
+del de la solución principal ($0{,}398$) porque aquí las componentes de
+casuística de ambas variantes se recalculan desde los vectores de proporciones
+intermedios, y no se toman de la matriz final. Con ese mismo procedimiento, la
+variante de solo diagnóstico principal obtuvo un Silhouette de $0{,}375$. Estos
+resultados
 muestran que la decisión de incorporar diagnósticos secundarios tiene una
 influencia acotada, pero no nula, sobre la frontera entre esos dos grupos. No
 constituyen una prueba de superioridad, debido a que ambas construcciones se evalúan en
 los mismos hospitales y período.
 
-Con ocho componentes, la variante ponderada retiene el $72{,}3\,\%$ de la
-varianza de casuística frente al $71{,}8\,\%$ de la variante principal. Esta
+Con ocho componentes, la variante con diagnósticos secundarios retiene el $72{,}3\,\%$ de la
+varianza de casuística frente al $71{,}8\,\%$ de la variante de solo diagnóstico principal. Esta
 diferencia se reporta como antecedente descriptivo y no como prueba de
 superioridad. El barrido del número de componentes y las cargas de la solución
 adoptada se presentan en la Sección~\ref{anexo:pca} del Anexo.
