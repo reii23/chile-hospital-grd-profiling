@@ -193,7 +193,7 @@ de cada archivo antes de cualquier proceso de limpieza o filtrado.
 2023 & \texttt{GRD\_PUBLICO\_2023.txt} & 1.039.587 \\
 2024 & \texttt{GRD\_PUBLICO\_2024.txt} & 1.085.813 \\
 \midrule
-\textbf{Total} & & \textbf{5{,}808{,}536} \\
+\textbf{Total} & & \textbf{5.808.536} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -295,7 +295,7 @@ modelado.
 % Nodo 1
 \node[box, fill=blue!8] (raw)
     {\textbf{Registros originales}\\
-     6 archivos GRD 2019--2024 $\;\cdot\;$ \textbf{5{,}808{,}536 registros}};
+     6 archivos GRD 2019--2024 $\;\cdot\;$ \textbf{5.808.536 registros}};
 
 % Filtro 1
 \node[filter, below=of raw] (f1)
@@ -305,7 +305,7 @@ modelado.
 % Nodo 2
 \node[box, below=of f1, fill=blue!8] (clean)
     {\textbf{Registros depurados}\\
-     \textbf{5{,}808{,}515 registros} consolidados en un único archivo \texttt{parquet}};
+     \textbf{5.808.515 registros} consolidados en un único archivo \texttt{parquet}};
 
 % Filtro 2
 \node[filter, below=of clean] (f2)
@@ -592,7 +592,7 @@ Cirugía mayor ambulatoria (CMA)  &   889.868   & 15{,}3 \\
 Hospitalización en urgencia      &    62.551   &  1{,}1 \\
 Hospitalización diurna           &    55.328   &  1{,}0 \\
 \midrule
-\textbf{Total}                   & \textbf{5{,}808{,}515} & \textbf{100{,}0} \\
+\textbf{Total}                   & \textbf{5.808.515} & \textbf{100{,}0} \\
 \bottomrule
 \end{tabular}
 \end{table}
